@@ -33,4 +33,15 @@ export interface UserPreferences {
 export interface NotesData {
   content: string;
   updatedAt: number | null;
+  documents?: NoteDocument[];
+}
+
+export interface NoteDocument {
+  id: string;
+  title: string;
+  kind: 'text' | 'checklist';
+  content: string;
+  items: { id: string; text: string; checked: boolean }[];
+  pendingItem?: string;
+  updatedAt: number;
 }

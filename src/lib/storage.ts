@@ -4,11 +4,13 @@
  */
 
 import { AgendaItem, NotesData } from '../types';
+import { migrateNotes, parseNotes } from './notes';
 
 const LEGACY_ITEMS_KEY = 'agenda_mental_items';
 const CATEGORIES_KEY = 'agenda_mental_categories';
 const NOTES_KEY = 'agenda_mental_notes';
 const NOTES_UPDATED_AT_KEY = 'agenda_mental_notes_updated_at';
+const NOTES_COLLECTION_KEY = 'agenda_mental_notes_collection_v1';
 
 const DB_NAME = 'agenda_mental_db';
 const DB_VERSION = 1;
@@ -176,22 +178,20 @@ export const storage = {
   },
 
   getNotes: (): NotesData => {
+    const collection = localStorage.getItem(NOTES_COLLECTION_KEY);
+    if (collection !== null) return parseNotes(JSON.parse(collection));
     const content = localStorage.getItem(NOTES_KEY) || '';
     const rawUpdatedAt = localStorage.getItem(NOTES_UPDATED_AT_KEY);
     const parsedUpdatedAt = rawUpdatedAt ? Number(rawUpdatedAt) : NaN;
 
-    return {
+    return migrateNotes({
       content,
       updatedAt: Number.isFinite(parsedUpdatedAt) ? parsedUpdatedAt : null,
-    };
+    });
   },
 
   saveNotes: (notes: NotesData) => {
-    localStorage.setItem(NOTES_KEY, notes.content);
-    if (notes.updatedAt === null) {
-      localStorage.removeItem(NOTES_UPDATED_AT_KEY);
-      return;
-    }
-    localStorage.setItem(NOTES_UPDATED_AT_KEY, String(notes.updatedAt));
+    // Keep the original keys intact as a recovery copy for existing users.
+    localStorage.setItem(NOTES_COLLECTION_KEY, JSON.stringify(parseNotes(notes)));
   },
 };

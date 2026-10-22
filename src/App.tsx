@@ -54,8 +54,10 @@ import {
 } from 'date-fns';
 import { ptBR, it } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'motion/react';
-import { AgendaItem, Category, RecurrenceType } from './types';
+import { AgendaItem, Category, RecurrenceType, NotesData } from './types';
 import { storage } from './lib/storage';
+import { parseNotes } from './lib/notes';
+import Notes from './components/Notes';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
 
@@ -252,8 +254,8 @@ export default function App() {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [notesUpdatedAt, setNotesUpdatedAt] = useState<number | null>(null);
+  const [notes, setNotes] = useState<NotesData>({ content: '', updatedAt: null, documents: [] });
+  const [notesLoaded, setNotesLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
   const [isListeningToSpeech, setIsListeningToSpeech] = useState(false);
@@ -307,8 +309,8 @@ export default function App() {
         if (!isMounted) return;
         setItems(savedItems);
         setCategories(savedCats);
-        setNotes(savedNotes.content);
-        setNotesUpdatedAt(savedNotes.updatedAt);
+        setNotes(savedNotes);
+        setNotesLoaded(true);
         const storedRecentTexts = getStoredRecentTexts();
         const itemTexts = [...savedItems]
           .sort((a, b) => b.timestamp - a.timestamp)
@@ -378,17 +380,15 @@ export default function App() {
     }
   };
 
-  const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const nextContent = e.target.value;
-    const nextUpdatedAt = nextContent.trim() ? Date.now() : null;
-
-    setNotes(nextContent);
-    setNotesUpdatedAt(nextUpdatedAt);
-
+  const handleNotesChange = (nextNotes: NotesData): boolean => {
+    if (!notesLoaded) return false;
     try {
-      storage.saveNotes({ content: nextContent, updatedAt: nextUpdatedAt });
+      storage.saveNotes(nextNotes);
+      setNotes(nextNotes);
+      return true;
     } catch {
       alert(t.alerts.notes);
+      return false;
     }
   };
 
@@ -407,15 +407,13 @@ export default function App() {
   };
 
   const handleExportBackup = () => {
+    if (!notesLoaded) { alert(t.alerts.load); return; }
     const payload = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       items,
       categories,
-      notes: {
-        content: notes,
-        updatedAt: notesUpdatedAt,
-      },
+      notes,
     };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -473,34 +471,15 @@ export default function App() {
       const importedCategories = parsed.categories.filter(
         (value): value is string => typeof value === 'string'
       );
-      const importedNotes = (() => {
-        if (typeof parsed.notes === 'string') {
-          return {
-            content: parsed.notes,
-            updatedAt: parsed.notes.trim() ? Date.now() : null,
-          };
-        }
-
-        if (!parsed.notes || typeof parsed.notes !== 'object') {
-          return { content: '', updatedAt: null as number | null };
-        }
-
-        const notesRecord = parsed.notes as { content?: unknown; updatedAt?: unknown };
-        const content = typeof notesRecord.content === 'string' ? notesRecord.content : '';
-        const updatedAt = typeof notesRecord.updatedAt === 'number' && Number.isFinite(notesRecord.updatedAt)
-          ? notesRecord.updatedAt
-          : (content.trim() ? Date.now() : null);
-
-        return { content, updatedAt };
-      })();
+      const importedNotes = parseNotes(parsed.notes);
+      storage.saveNotes(importedNotes);
 
       setItems(importedItems);
       setCategories(importedCategories);
       setFilterCategory('Tudo');
-      setNotes(importedNotes.content);
-      setNotesUpdatedAt(importedNotes.updatedAt);
+      setNotes(importedNotes);
+      setNotesLoaded(true);
       storage.saveCategories(importedCategories);
-      storage.saveNotes(importedNotes);
       await saveItemsSafely(importedItems);
     } catch {
       alert(t.alerts.invalidBackup);
@@ -1601,7 +1580,7 @@ export default function App() {
             <DayWeather key={selectedDateKey} dayKey={selectedDateKey} labels={t.weather} />
           )}
 
-          <div className="mb-6 space-y-3">
+          <div className={`mb-6 space-y-3 ${activeTab === 'notes' ? 'hidden' : ''}`}>
             <div className="relative">
               <Search
                 size={16}
@@ -1673,25 +1652,7 @@ export default function App() {
           </div>
 
           {activeTab === 'notes' ? (
-            <div className="flex flex-col gap-4">
-              <p className="text-sm text-neutral-500">
-                {t.ui.freeNotes}
-              </p>
-              <textarea
-                value={notes}
-                onChange={handleNotesChange}
-                placeholder={t.placeholders.notes}
-                className="w-full flex-1 min-h-[62vh] md:min-h-[70vh] resize-y border-2 border-border rounded-sm p-4 md:p-5 text-base leading-relaxed text-ink outline-none focus:border-ink"
-              />
-              <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-widest text-neutral-400">
-                <span>{notes.length} {t.ui.chars}</span>
-                <span className="text-right">
-                  {notesUpdatedAt
-                    ? `${t.ui.lastUpdate} ${format(notesUpdatedAt, 'dd/MM/yyyy HH:mm')}`
-                    : t.ui.noUpdate}
-                </span>
-              </div>
-            </div>
+            notesLoaded ? <Notes data={notes} language={language} onChange={handleNotesChange} /> : <p role="status">{t.alerts.load}</p>
           ) : activeTab === 'visual' ? (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-2">
