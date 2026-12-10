@@ -162,7 +162,7 @@ export const TRANSLATIONS = {
     alerts: { load: 'Nao foi possivel carregar os dados salvos neste dispositivo.', save: 'Falha ao salvar. Faça um backup agora para evitar perdas.', notes: 'Nao foi possivel salvar o bloco de notas neste dispositivo.', invalidBackup: 'Backup invalido. Selecione um arquivo JSON gerado pelo sistema.', invalidImage: 'Nao foi possivel abrir essa foto no navegador. No iPhone, ajuste a camera para Mais Compativel/JPEG ou escolha uma foto JPG/PNG.' },
     placeholders: { task: 'Ex: Preciso ir ao médico às 14h', newCategory: 'Nova...', search: 'Pesquisar em todas as marcações...', notes: 'Escreva suas notas aqui...' },
     titles: { addNow: 'Registrar agora', addNowDisabled: 'O botão Agora só funciona no dia atual', collapseOpen: 'Mostrar formulário', collapseClose: 'Ver apenas compromissos', options: 'Opções', openOptions: 'Abrir opções', clearSearch: 'Limpar pesquisa', today: 'Dia atual', completedOnDay: 'Tarefas concluídas neste dia', speechInput: 'Falar para escrever', speechInputListening: 'Ouvindo...' },
-    ui: { all: 'Tudo', now: 'Agora', today: 'Hoje', schedule: 'Agendar', repeat: 'Repetir:', recentTexts: 'Recentes', notesTitle: 'Bloco de Notas', privateNotes: 'Notas', appointments: ' notas', list: 'Lista', visual: 'Visual', notes: 'Notas', calendar: 'Calendário', seeAll: 'Ver Tudo', backup: 'Backup', restore: 'Restaurar', language: 'Linguagem', portuguese: 'Português', italian: 'Italiano', searchTopic: 'Todas as marcações', showMore: 'Mostrar mais resultados', results: 'resultado(s)', noResults: 'Nenhuma marcação encontrada.', showing: 'Mostrando', of: 'de', freeNotes: 'Espaço livre para anotações rápidas.', chars: 'chars', lastUpdate: 'Ultima atualizacao:', noUpdate: 'Sem atualizacao', day: 'Dia', week: 'Semana', total: 'Total', pending: 'Pendentes', completed: 'Concluídos', noVisualItems: 'Sem itens para visualizar', uncategorized: 'Sem categoria', completedLower: 'concluídos', noCategoryItems: 'Sem marcações nesta categoria.', emptyList: 'Lista vazia', info: 'Informações', privacy: 'Sua agenda é 100% privada e reside apenas neste dispositivo.', operational: 'Sistema Operacional', agenda: 'Agenda', edit: 'Editar', delete: 'Excluir', close: 'FECHAR', doneAt: 'Feito às', timeConnector: 'às' },
+    ui: { all: 'Tudo', now: 'Agora', today: 'Hoje', schedule: 'Agendar', repeat: 'Repetir:', recentTexts: 'Recentes', notesTitle: 'Bloco de Notas', privateNotes: 'Notas', appointments: ' notas', list: 'Lista', visual: 'Buscar', overview: 'Resumo', categoryFilter: 'Todas as categorias', notes: 'Notas', calendar: 'Calendário', seeAll: 'Ver Tudo', backup: 'Backup', restore: 'Restaurar', language: 'Linguagem', portuguese: 'Português', italian: 'Italiano', searchTopic: 'Todas as marcações', showMore: 'Mostrar mais resultados', results: 'resultado(s)', noResults: 'Nenhuma marcação encontrada.', showing: 'Mostrando', of: 'de', freeNotes: 'Espaço livre para anotações rápidas.', chars: 'chars', lastUpdate: 'Ultima atualizacao:', noUpdate: 'Sem atualizacao', day: 'Dia', week: 'Semana', total: 'Total', pending: 'Pendentes', completed: 'Concluídos', noVisualItems: 'Sem itens para visualizar', uncategorized: 'Sem categoria', completedLower: 'concluídos', noCategoryItems: 'Sem marcações nesta categoria.', emptyList: 'Lista vazia', info: 'Informações', privacy: 'Sua agenda é 100% privada e reside apenas neste dispositivo.', operational: 'Sistema Operacional', agenda: 'Agenda', edit: 'Editar', delete: 'Excluir', close: 'FECHAR', doneAt: 'Feito às', timeConnector: 'às' },
     editModal: { title: 'Editar Compromisso', text: 'Texto', time: 'Hora', category: 'Categoria', repeat: 'Repetir', cancel: 'Cancelar', save: 'Salvar' },
     undoModal: { eyebrow: 'Desfazer conclusão', title: 'Perder horário salvo?', beforeDate: 'Esta tarefa foi marcada como feita em', afterDate: 'Ao desfazer, esse horário será apagado.', keep: 'Manter', undo: 'Desfazer' },
     deleteModal: { title: 'Excluir Compromisso', single: 'Tem certeza que deseja excluir este compromisso?', recurring: 'Este é um compromisso recorrente. Como deseja excluí-lo?', cancel: 'Cancelar', delete: 'Excluir', onlyThisDate: 'Apenas desta data', allOccurrences: 'Todas as ocorrências' },
@@ -189,7 +189,7 @@ export const TRANSLATIONS = {
     alerts: { load: 'Non è stato possibile caricare i dati salvati su questo dispositivo.', save: 'Salvataggio non riuscito. Crea subito un backup per evitare perdite.', notes: 'Non è stato possibile salvare il blocco note su questo dispositivo.', invalidBackup: 'Backup non valido. Seleziona un file JSON generato dal sistema.', invalidImage: 'Non è stato possibile aprire questa foto nel browser. Su iPhone, imposta la fotocamera su Massima compatibilità/JPEG oppure scegli una foto JPG/PNG.' },
     placeholders: { task: 'Es: Devo andare dal medico alle 14:00', newCategory: 'Nuova...', search: 'Cerca in tutte le voci...', notes: 'Scrivi qui le tue note...' },
     titles: { addNow: 'Registra adesso', addNowDisabled: 'Il pulsante Adesso funziona solo nel giorno corrente', collapseOpen: 'Mostra modulo', collapseClose: 'Mostra solo impegni', options: 'Opzioni', openOptions: 'Apri opzioni', clearSearch: 'Cancella ricerca', today: 'Giorno corrente', completedOnDay: 'Attività completate in questo giorno', speechInput: 'Parla per scrivere', speechInputListening: 'In ascolto...' },
-    ui: { all: 'Tutto', now: 'Adesso', today: 'Oggi', schedule: 'Programma', repeat: 'Ripeti:', recentTexts: 'Recenti', notesTitle: 'Blocco Note', privateNotes: 'Note private', appointments: 'Impegni', list: 'Lista', visual: 'Visuale', notes: 'Note', calendar: 'Calendario', seeAll: 'Vedi Tutto', backup: 'Backup', restore: 'Ripristina', language: 'Lingua', portuguese: 'Portoghese', italian: 'Italiano', searchTopic: 'Tutte le voci', showMore: 'Mostra altri risultati', results: 'risultato/i', noResults: 'Nessuna voce trovata.', showing: 'Mostrando', of: 'di', freeNotes: 'Spazio libero per annotazioni rapide.', chars: 'caratteri', lastUpdate: 'Ultimo aggiornamento:', noUpdate: 'Nessun aggiornamento', day: 'Giorno', week: 'Settimana', total: 'Totale', pending: 'In sospeso', completed: 'Completati', noVisualItems: 'Nessun elemento da visualizzare', uncategorized: 'Senza categoria', completedLower: 'completati', noCategoryItems: 'Nessuna voce in questa categoria.', emptyList: 'Lista vuota', info: 'Informazioni', privacy: 'La tua agenda è privata al 100% e resta solo su questo dispositivo.', operational: 'Sistema operativo', agenda: 'Agenda', edit: 'Modifica', delete: 'Elimina', close: 'CHIUDI', doneAt: 'Fatto alle', timeConnector: 'alle' },
+    ui: { all: 'Tutto', now: 'Adesso', today: 'Oggi', schedule: 'Programma', repeat: 'Ripeti:', recentTexts: 'Recenti', notesTitle: 'Blocco Note', privateNotes: 'Note private', appointments: 'Impegni', list: 'Lista', visual: 'Cerca', overview: 'Riepilogo', categoryFilter: 'Tutte le categorie', notes: 'Note', calendar: 'Calendario', seeAll: 'Vedi Tutto', backup: 'Backup', restore: 'Ripristina', language: 'Lingua', portuguese: 'Portoghese', italian: 'Italiano', searchTopic: 'Tutte le voci', showMore: 'Mostra altri risultati', results: 'risultato/i', noResults: 'Nessuna voce trovata.', showing: 'Mostrando', of: 'di', freeNotes: 'Spazio libero per annotazioni rapide.', chars: 'caratteri', lastUpdate: 'Ultimo aggiornamento:', noUpdate: 'Nessun aggiornamento', day: 'Giorno', week: 'Settimana', total: 'Totale', pending: 'In sospeso', completed: 'Completati', noVisualItems: 'Nessun elemento da visualizzare', uncategorized: 'Senza categoria', completedLower: 'completati', noCategoryItems: 'Nessuna voce in questa categoria.', emptyList: 'Lista vuota', info: 'Informazioni', privacy: 'La tua agenda è privata al 100% e resta solo su questo dispositivo.', operational: 'Sistema operativo', agenda: 'Agenda', edit: 'Modifica', delete: 'Elimina', close: 'CHIUDI', doneAt: 'Fatto alle', timeConnector: 'alle' },
     editModal: { title: 'Modifica Impegno', text: 'Testo', time: 'Ora', category: 'Categoria', repeat: 'Ripeti', cancel: 'Annulla', save: 'Salva' },
     undoModal: { eyebrow: 'Annulla completamento', title: "Perdere l'orario salvato?", beforeDate: 'Questa attività è stata segnata come fatta il', afterDate: 'Se annulli, questo orario verrà cancellato.', keep: 'Mantieni', undo: 'Annulla' },
     deleteModal: { title: 'Elimina Impegno', single: 'Sei sicuro di voler eliminare questo impegno?', recurring: 'Questo è un impegno ricorrente. Come vuoi eliminarlo?', cancel: 'Annulla', delete: 'Elimina', onlyThisDate: 'Solo questa data', allOccurrences: 'Tutte le occorrenze' },
@@ -251,7 +251,10 @@ export default function App() {
   const [selectedTime, setSelectedTime] = useState(format(new Date(), 'HH:mm'));
   const [isScheduling, setIsScheduling] = useState(false);
   const [activeTab, setActiveTab ] = useState<'list' | 'visual' | 'calendar' | 'notes'>('list');
-  const [visualScope, setVisualScope] = useState<'day' | 'week' | 'all'>('day');
+  const [visualScope, setVisualScope] = useState<'day' | 'week' | 'all'>('all');
+  const isSearch = activeTab === 'visual';
+  const scrollArea = useRef<HTMLElement>(null);
+  useEffect(() => { scrollArea.current?.scrollTo(0, 0); }, [activeTab]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -1137,7 +1140,7 @@ export default function App() {
   return (
     <div className="app-shell flex flex-col bg-bg text-ink selection:bg-highlight/20 overflow-hidden">
       {/* Header */}
-      <header className={`bg-white border-b-2 border-ink p-4 md:p-8 flex-col gap-4 z-30 shadow-sm flex-shrink-0 ${activeTab === 'notes' ? 'hidden' : activeTab === 'calendar' ? 'hidden lg:flex' : 'flex'}`}>
+      <header className={`bg-white border-b-2 border-ink p-4 md:p-8 flex-col gap-4 z-30 shadow-sm flex-shrink-0 ${activeTab === 'notes' || isSearch ? 'hidden' : activeTab === 'calendar' ? 'hidden lg:flex' : 'flex'}`}>
         <div className="max-w-6xl mx-auto w-full">
           <AnimatePresence initial={false}>
             {!isHeaderCollapsed && (
@@ -1444,18 +1447,18 @@ export default function App() {
         </div>
       </header>
 
-      <main className="app-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar">
-        <div className={`max-w-6xl mx-auto min-h-full pb-24 lg:pb-0 ${activeTab === 'notes' ? '' : 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0.5 bg-border'}`}>
+      <main ref={scrollArea} className="app-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar">
+        <div className={`max-w-6xl mx-auto min-h-full ${activeTab === 'calendar' ? 'max-lg:h-full' : 'pb-24 lg:pb-0'} ${activeTab === 'notes' ? '' : 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0.5 bg-border'}`}>
           {/* Main Content */}
         <section className={`bg-white p-4 md:p-10 space-y-4 md:space-y-8 ${activeTab === 'calendar' ? 'hidden lg:block' : 'block'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4 mb-3 md:mb-6">
             <h1 className="text-2xl md:text-4xl font-black tracking-tight text-ink uppercase min-w-0 break-words">
-              {activeTab === 'notes' ? t.ui.notesTitle : format(selectedDate, 'eeee, dd/MM/yy', { locale: dateLocale })}
+              {activeTab === 'notes' ? t.ui.notesTitle : isSearch ? t.ui.visual : format(selectedDate, 'eeee, dd/MM/yy', { locale: dateLocale })}
             </h1>
             <div className="flex items-center gap-2 md:gap-3 md:max-w-[70%] flex-wrap justify-end">
-              {activeTab !== 'notes' && (
+              {activeTab !== 'notes' && !isSearch && (
                 <span className="text-[10px] md:text-sm font-bold text-neutral-400 uppercase tracking-widest whitespace-nowrap">
-                  {`${activeTab === 'visual' ? visualItems.length : filteredItems.length} ${t.ui.appointments}`}
+                  {`${filteredItems.length} ${t.ui.appointments}`}
                 </span>
               )}
 
@@ -1475,7 +1478,7 @@ export default function App() {
                     activeTab === 'visual' ? 'bg-highlight text-white' : 'bg-white text-neutral-500 hover:text-ink'
                   }`}
                 >
-                  <LayoutGrid size={12} />
+                  <Search size={12} />
                   {t.ui.visual}
                 </button>
                 <button
@@ -1574,7 +1577,7 @@ export default function App() {
             </div>
           </div>
 
-          {activeTab !== 'notes' && (
+          {activeTab !== 'notes' && !isSearch && (
             <DayWeather key={selectedDateKey} dayKey={selectedDateKey} labels={t.weather} />
           )}
 
@@ -1589,8 +1592,10 @@ export default function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setSearchResultLimit(12); }}
+                aria-label={t.placeholders.search}
+                enterKeyHint="search"
                 placeholder={t.placeholders.search}
-                className="w-full h-11 pl-10 pr-10 border-2 border-border rounded-sm text-sm font-medium outline-none focus:border-ink"
+                className={`w-full pl-10 pr-10 border-2 font-medium outline-none focus:border-highlight ${isSearch ? 'h-14 rounded-xl border-blue-200 bg-blue-50/50 text-base' : 'h-11 border-border rounded-sm text-sm'}`}
               />
               {searchQuery && (
                 <button
@@ -1656,10 +1661,20 @@ export default function App() {
 
           {activeTab === 'notes' ? (
             notesLoaded ? <Notes data={notes} language={language} onChange={handleNotesChange} /> : <p role="status">{t.alerts.load}</p>
-          ) : activeTab === 'visual' ? (
-            <div className="space-y-5">
+          ) : isSearch ? normalizedSearchQuery ? null : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-semibold text-lg">{t.ui.overview}</h2>
+                {categories.length > 0 && (
+                  <select aria-label={t.ui.categoryFilter} value={filterCategory} onChange={event => setFilterCategory(event.target.value)}
+                    className="max-w-[64%] min-h-11 rounded-lg border border-border px-2 bg-white">
+                    <option value="Tudo">{t.ui.categoryFilter}</option>
+                    {categories.map(category => <option key={category}>{category}</option>)}
+                  </select>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center border border-border rounded-sm overflow-hidden">
+                <div className="grid grid-cols-3 w-full border border-border rounded-lg overflow-hidden [&>button]:min-h-11 [&>button]:px-1">
                   <button
                     onClick={() => setVisualScope('day')}
                     className={`px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-colors ${
@@ -1686,6 +1701,7 @@ export default function App() {
                   </button>
                 </div>
 
+                {visualScope === 'day' && <span className="text-sm text-neutral-500">{format(selectedDate, 'eeee, dd/MM/yyyy', { locale: dateLocale })}</span>}
                 {visualScope === 'week' && (
                   <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500">
                     {format(visualWeekRange.start, 'dd/MM/yy')} {t.dateRangeSeparator} {format(visualWeekRange.end, 'dd/MM/yy')}
@@ -1931,21 +1947,21 @@ export default function App() {
         </section>
 
         {/* Side Panel / Mobile Calendar Tab */}
-        <aside className={`bg-[#F1F3F5] p-6 md:p-10 flex-col gap-10 ${activeTab === 'calendar' ? 'flex' : 'hidden'} ${activeTab === 'notes' ? '' : 'lg:flex'}`}>
-          <div className="bg-white border border-border p-5 rounded-sm shadow-sm space-y-4">
+        <aside className={`bg-white p-3 lg:bg-[#F1F3F5] lg:p-10 flex-col ${activeTab === 'calendar' ? 'flex' : 'hidden'} ${activeTab === 'notes' ? '' : 'lg:flex'}`}>
+          <div className="bg-white lg:border lg:border-border lg:p-5 lg:rounded-sm lg:shadow-sm lg:space-y-4 max-lg:flex max-lg:flex-col max-lg:flex-1 max-lg:gap-3">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-neutral-500">
+              <h2 className="text-xl font-bold capitalize text-ink lg:text-xs lg:uppercase lg:tracking-widest">
                 {format(currentMonth, 'MMMM yyyy', { locale: dateLocale })}
               </h2>
               <div className="flex gap-2">
-                <button onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 hover:bg-neutral-100 rounded-sm border border-transparent hover:border-border transition-all"><ChevronLeft size={16} /></button>
-                <button onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2 hover:bg-neutral-100 rounded-sm border border-transparent hover:border-border transition-all"><ChevronRight size={16} /></button>
+                <button aria-label={language === 'it' ? 'Mese precedente' : 'Mês anterior'} onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className="p-2 max-lg:p-3.5 hover:bg-neutral-100 rounded-sm border border-transparent hover:border-border transition-all"><ChevronLeft size={16} /></button>
+                <button aria-label={language === 'it' ? 'Mese successivo' : 'Próximo mês'} onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className="p-2 max-lg:p-3.5 hover:bg-neutral-100 rounded-sm border border-transparent hover:border-border transition-all"><ChevronRight size={16} /></button>
               </div>
             </div>
             
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-1 max-lg:flex-1 max-lg:grid-rows-[2rem] max-lg:auto-rows-[minmax(44px,1fr)]">
               {t.weekdays.map((day, index) => (
-                <div key={`${day}-${index}`} className="h-8 flex items-center justify-center text-[10px] font-bold text-neutral-300">
+                <div key={`${day}-${index}`} className="h-8 flex items-center justify-center text-sm lg:text-xs font-semibold text-neutral-500">
                   {day}
                 </div>
               ))}
@@ -1959,11 +1975,14 @@ export default function App() {
                 return (
                   <button
                     key={date.toString()}
+                    aria-label={format(date, 'eeee, d MMMM yyyy', { locale: dateLocale })}
+                    aria-current={isCurrentDay ? 'date' : undefined}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedDate(date);
                       if (window.innerWidth < 1024) setActiveTab('list');
                     }}
-                    className={`aspect-square relative flex items-center justify-center text-[11px] font-bold rounded-sm transition-all border ${
+                    className={`lg:aspect-square relative flex items-center justify-center text-lg lg:text-[11px] font-semibold rounded-lg lg:rounded-sm transition-all border ${
                       isSelected 
                         ? 'bg-ink text-white border-ink' 
                         : hasItems 
@@ -1971,17 +1990,7 @@ export default function App() {
                           : 'border-transparent text-ink hover:border-neutral-200'
                     } ${!isCurrentMonth ? 'opacity-20' : ''}`}
                   >
-                    {isCurrentDay && (
-                      <span
-                        className={`absolute inset-0 flex items-center justify-center text-[26px] font-black leading-none pointer-events-none ${
-                          isSelected ? 'text-white/35' : 'text-ink/30'
-                        }`}
-                        title={t.titles.today}
-                      >
-                        X
-                      </span>
-                    )}
-                    <span className="relative z-10">{format(date, 'd')}</span>
+                    <span className={isCurrentDay ? 'underline underline-offset-4 decoration-2' : ''}>{format(date, 'd')}</span>
                     {hasCompleted && (
                       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
                         <span
@@ -1998,6 +2007,7 @@ export default function App() {
             <button 
               onClick={() => {
                 setSelectedDate(startOfToday());
+                setCurrentMonth(startOfToday());
                 if (window.innerWidth < 1024) setActiveTab('list');
               }}
               className="w-full mt-4 p-3 border-2 border-ink bg-white text-ink text-[11px] font-black uppercase tracking-widest hover:bg-ink hover:text-white transition-all rounded-sm"
@@ -2011,7 +2021,7 @@ export default function App() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-ink p-3 grid grid-cols-4 lg:hidden z-40">
+      <nav className={`${activeTab === 'calendar' ? 'shrink-0' : 'fixed bottom-0 left-0 right-0'} bg-white border-t-2 border-ink p-3 grid grid-cols-4 lg:hidden z-40`}>
         <button 
           onClick={() => setActiveTab('list')}
           className={`flex flex-col items-center justify-center py-2 gap-1 transition-all ${activeTab === 'list' ? 'text-highlight' : 'text-neutral-400'}`}
@@ -2023,7 +2033,7 @@ export default function App() {
           onClick={() => setActiveTab('visual')}
           className={`flex flex-col items-center justify-center py-2 gap-1 transition-all ${activeTab === 'visual' ? 'text-highlight' : 'text-neutral-400'}`}
         >
-          <LayoutGrid size={20} className={activeTab === 'visual' ? 'fill-highlight/10' : ''} />
+          <Search size={20} className={activeTab === 'visual' ? 'fill-highlight/10' : ''} />
           <span className="text-[10px] font-black uppercase tracking-widest">{t.ui.visual}</span>
         </button>
         <button 
