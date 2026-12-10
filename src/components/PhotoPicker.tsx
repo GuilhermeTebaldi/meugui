@@ -26,9 +26,9 @@ export default function PhotoPicker({ language, images, busy, onPick, onRemove, 
   const button = 'flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-slate-100 px-2 text-sm font-semibold text-slate-800';
   const controls = (
     <div className="space-y-3">
-      {images.length > 0 && <div className="grid grid-cols-3 auto-rows-20 gap-2 max-h-44 overflow-y-auto">
+      {images.length > 0 && <div className="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto">
         {images.map((src, index) => <div key={index} className="relative">
-          <img src={src} alt={t.photo + ' ' + (index + 1)} className="h-full w-full rounded-xl object-cover" />
+          <img src={src} alt={t.photo + ' ' + (index + 1)} className="h-20 w-full rounded-xl object-cover" />
           <button type="button" disabled={busy} aria-label={t.remove + ' ' + (index + 1)} onClick={() => onRemove(index)}
             className="absolute top-0 right-0 size-10 flex items-center justify-center"><X size={25} className="rounded-full bg-black/65 p-1 text-white" /></button>
         </div>)}
