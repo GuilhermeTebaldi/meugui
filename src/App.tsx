@@ -24,10 +24,9 @@ import {
   CalendarDays,
   Repeat,
   Zap,
-  Camera,
+  Pencil,
   Mic,
   X,
-  Image as ImageIcon,
   LayoutGrid,
   FileText,
   Download,
@@ -57,6 +56,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { AgendaItem, Category, RecurrenceType, NotesData } from './types';
 import { storage } from './lib/storage';
 import { parseNotes } from './lib/notes';
+import PhotoPicker from './components/PhotoPicker';
 import Notes from './components/Notes';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
@@ -227,6 +227,16 @@ const getCompletionTimestamp = (item: AgendaItem, dateKey: string): number | nul
   return typeof timestamp === 'number' && Number.isFinite(timestamp) ? timestamp : null;
 };
 
+const photosOf = (item: AgendaItem) => [
+  ...(item.image ? [item.image] : []),
+  ...(Array.isArray(item.extraImages) ? item.extraImages.filter(src => typeof src === 'string' && src) : []),
+];
+
+const photoFields = (photos: string[]) => ({
+  image: photos[0],
+  extraImages: photos.length > 1 ? photos.slice(1) : undefined,
+});
+
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
   const t = TRANSLATIONS[language];
@@ -280,7 +290,7 @@ export default function App() {
   const [editRecurrence, setEditRecurrence] = useState<RecurrenceType>('none');
   const [editTime, setEditTime] = useState('');
   
-  const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputAreaRef = useRef<HTMLDivElement>(null);
@@ -289,7 +299,9 @@ export default function App() {
   const suppressRecentTextsOpenRef = useRef(false);
   const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const speechInputBaseRef = useRef('');
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [processingPhoto, setProcessingPhoto] = useState(false);
+  const actions = useRef<HTMLDialogElement>(null);
+  const actionItem = useRef<AgendaItem | null>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
   const settingsMenuRef = useRef<HTMLDivElement>(null);
@@ -546,17 +558,19 @@ export default function App() {
     });
   };
 
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleImageChange = async (files: File[], draft?: AgendaItem) => {
+    setProcessingPhoto(true);
     try {
-      const compressed = await compressImage(file);
-      setPendingImage(compressed);
-    } catch {
-      alert(t.alerts.invalidImage);
+      const photos: string[] = [];
+      for (const file of files) {
+        try { photos.push(await compressImage(file)); }
+        catch { /* Keep the other photos in the selection. */ }
+      }
+      if (draft) setEditingItem(current => current === draft ? { ...draft, ...photoFields([...photosOf(draft), ...photos]) } : current);
+      else setPendingImages(current => [...current, ...photos]);
+      if (photos.length !== files.length) alert(t.alerts.invalidImage);
     } finally {
-      e.target.value = '';
+      setProcessingPhoto(false);
     }
   };
 
@@ -702,7 +716,7 @@ export default function App() {
   }, [selectedDate]);
 
   const handleAddItem = (isSpecificDay: boolean = false) => {
-    if (!inputText.trim()) return;
+    if (processingPhoto || !inputText.trim()) return;
     if (!isSpecificDay && !isToday(selectedDate)) return;
 
     let finalTimestamp = Date.now();
@@ -724,7 +738,7 @@ export default function App() {
       completedAtByDate: {},
       scheduledDate: format(isSpecificDay ? selectedDate : new Date(), 'yyyy-MM-dd'),
       recurrence: selectedRecurrence,
-      image: pendingImage || undefined,
+      ...photoFields(pendingImages),
     };
 
     const newItems = [...items, newItem];
@@ -734,7 +748,7 @@ export default function App() {
     setInputText('');
     setIsRecentTextsOpen(false);
     setRecentTextToDelete(null);
-    setPendingImage(null);
+    setPendingImages([]);
     setIsScheduling(false);
     // Reinicia o tempo para o momento atual para o próximo item
     setSelectedTime(format(new Date(), 'HH:mm'));
@@ -815,7 +829,7 @@ export default function App() {
   };
 
   const handleUpdateItem = () => {
-    if (!editingItem || !editText.trim()) return;
+    if (processingPhoto || !editingItem || !editText.trim()) return;
 
     const [hours, minutes] = editTime.split(':').map(Number);
     const updatedTimestamp = new Date(editingItem.timestamp);
@@ -825,6 +839,7 @@ export default function App() {
       if (item.id === editingItem.id) {
         return {
           ...item,
+          ...photoFields(photosOf(editingItem)),
           text: editText,
           category: editCategory,
           recurrence: editRecurrence,
@@ -1199,23 +1214,8 @@ export default function App() {
                       }}
                     />
                     <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                      {pendingImage && (
-                        <div className="relative">
-                          <img src={pendingImage} className="w-8 h-8 rounded-sm object-cover border border-ink" />
-                          <button 
-                            onClick={() => setPendingImage(null)}
-                            className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-0.5"
-                          >
-                            <X size={8} />
-                          </button>
-                        </div>
-                      )}
-                      <button 
-                        onClick={() => fileInputRef.current?.click()}
-                        className={`p-2 rounded-sm transition-colors ${pendingImage ? 'text-highlight' : 'text-neutral-400 hover:text-ink'}`}
-                      >
-                        <Camera size={20} />
-                      </button>
+                      <PhotoPicker compact language={language} images={pendingImages} busy={processingPhoto}
+                        onPick={files => handleImageChange(files)} onRemove={index => setPendingImages(current => current.filter((_, i) => i !== index))} />
                       <button
                         type="button"
                         onClick={handleSpeechInput}
@@ -1229,14 +1229,6 @@ export default function App() {
                       >
                         <Mic size={20} />
                       </button>
-                      <input 
-                        type="file" 
-                        ref={fileInputRef} 
-                        onChange={handleImageChange} 
-                        accept="image/jpeg,image/png,image/webp"
-                        capture="environment"
-                        className="hidden" 
-                      />
                     </div>
 
                     <AnimatePresence>
@@ -1305,7 +1297,7 @@ export default function App() {
                   <div className="flex gap-2">
                     {isSelectedDateToday && (
                     <button
-                      onClick={() => handleAddItem(false)}
+                      disabled={processingPhoto} onClick={() => handleAddItem(false)}
                       className="flex-1 md:flex-none h-[50px] md:h-[60px] px-4 md:px-6 bg-ink text-white border-ink font-bold uppercase tracking-wider text-[11px] md:text-[13px] rounded-sm border-2 transition-all active:scale-95"
                       title={t.titles.addNow}
                     >
@@ -1343,7 +1335,7 @@ export default function App() {
                           className="min-h-[48px] px-3 border-2 border-ink bg-white rounded-sm text-sm font-bold">
                           {t.scheduling.cancel}
                         </button>
-                        <button type="submit" disabled={!inputText.trim() || !selectedTime}
+                        <button type="submit" disabled={processingPhoto || !inputText.trim() || !selectedTime}
                           className="min-h-[48px] px-3 border-2 border-ink bg-ink text-white rounded-sm text-sm font-bold disabled:opacity-40">
                           {t.scheduling.confirm}
                         </button>
@@ -1829,6 +1821,7 @@ export default function App() {
                     const isDone = item.completedDates?.includes(selectedDateKey);
                     const completedAt = getCompletionTimestamp(item, selectedDateKey);
                     const isFocused = focusedItemId === item.id;
+                    const photos = photosOf(item);
                     return (
                       <motion.div
                         id={`agenda-item-${item.id}`}
@@ -1849,7 +1842,7 @@ export default function App() {
                           </div>
                         </div>
                         
-                        <div className="flex items-center gap-3 w-full">
+                        <div className="flex items-start gap-3 w-full min-w-0">
                           <button 
                             onClick={() => toggleDone(item.id)}
                             className={`flex-shrink-0 w-6 h-6 border-2 border-ink rounded-sm flex items-center justify-center transition-colors ${isDone ? 'bg-ink' : 'bg-transparent'}`}
@@ -1857,29 +1850,20 @@ export default function App() {
                             {isDone && <CheckCircle2 size={16} className="text-white" />}
                           </button>
                           
-                          {item.image && (
-                            <div 
-                              className="relative group flex-shrink-0 cursor-zoom-in"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setViewingImage(item.image!);
-                              }}
-                            >
-                              <img 
-                                src={item.image} 
-                                className={`w-12 h-12 md:w-16 md:h-16 object-cover rounded-sm border-2 border-ink transition-all ${isDone ? 'grayscale opacity-50' : ''}`}
-                                referrerPolicy="no-referrer"
-                              />
-                              {/* Expand icon purely decorational or for future full-screen view */}
-                              <div className="absolute inset-0 bg-ink/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded-sm">
-                                <ImageIcon size={14} className="text-white" />
+                          <div className="min-w-0 flex-1">
+                            <p className={`text-base font-medium break-words ${isDone ? 'line-through' : 'text-ink'}`}>{item.text}</p>
+                            {photos.length > 0 && (
+                              <div className={`mt-3 grid gap-1.5 ${photos.length === 1 ? 'grid-cols-1 max-w-xs' : photos.length === 2 || photos.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+                                {photos.map((src, index) => (
+                                  <button type="button" key={index} onClick={() => setViewingImage(src)}
+                                    className="overflow-hidden rounded-xl bg-slate-100 cursor-zoom-in">
+                                    <img src={src} loading="lazy" referrerPolicy="no-referrer" alt={`Foto ${index + 1} / ${photos.length}`}
+                                      className={`w-full ${photos.length === 1 ? 'max-h-52 object-contain' : 'aspect-square object-cover'}`} />
+                                  </button>
+                                ))}
                               </div>
-                            </div>
-                          )}
-
-                          <p className={`text-base font-medium break-words overflow-hidden ${isDone ? 'line-through' : 'text-ink'}`}>
-                            {item.text}
-                          </p>
+                            )}
+                          </div>
                         </div>
 
                         <div className="text-right w-full md:w-auto space-y-1 mt-2 md:mt-0 flex md:flex-col items-center md:items-end justify-between md:justify-end">
@@ -1898,35 +1882,11 @@ export default function App() {
                               {t.ui.doneAt} {format(completedAt, 'HH:mm')}
                             </div>
                           )}
-                          <details name="agenda-item-actions" className="ml-auto md:ml-0 text-right">
-                            <summary aria-label={t.titles.options} title={t.titles.options} className="ml-auto min-h-11 min-w-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-center rounded-sm text-neutral-500 hover:bg-neutral-100">
-                              <MoreHorizontal size={21} />
-                            </summary>
-                            <div className="flex flex-col items-stretch gap-1 min-w-24">
-                              <button type="button"
-                                onClick={(event) => {
-                                  event.currentTarget.closest('details')?.removeAttribute('open');
-                                  setEditingItem(item);
-                                  setEditText(item.text);
-                                  setEditCategory(item.category);
-                                  setEditRecurrence(item.recurrence);
-                                  setEditTime(format(item.timestamp, 'HH:mm'));
-                                }}
-                                className="min-h-11 px-2 text-highlight hover:bg-neutral-50 text-xs font-bold transition-colors"
-                              >
-                                {t.ui.edit}
-                              </button>
-                              <button type="button"
-                                onClick={(event) => {
-                                  event.currentTarget.closest('details')?.removeAttribute('open');
-                                  setDeletingItem(item);
-                                }}
-                                className="min-h-11 px-2 text-red-500 hover:bg-red-50 text-xs font-bold transition-colors"
-                              >
-                                {t.ui.delete}
-                              </button>
-                            </div>
-                          </details>
+                          <button type="button" aria-label={t.titles.options} aria-haspopup="dialog"
+                            onClick={() => { actionItem.current = item; actions.current?.showModal(); }}
+                            className="ml-auto flex size-11 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            <MoreHorizontal size={21} />
+                          </button>
                         </div>
                       </motion.div>
                     );
@@ -2052,6 +2012,27 @@ export default function App() {
         </button>
       </nav>
 
+      <dialog ref={actions} aria-label={t.titles.options} className="m-auto w-[calc(100%-2rem)] max-w-xs rounded-2xl bg-white p-2 shadow-xl backdrop:bg-black/35">
+        <button type="button" className="flex w-full items-center gap-3 rounded-xl p-4 font-semibold text-teal-800 hover:bg-teal-50"
+          onClick={() => {
+            const item = actionItem.current;
+            actions.current?.close();
+            if (!item) return;
+            setEditingItem(item);
+            setEditText(item.text);
+            setEditCategory(item.category);
+            setEditRecurrence(item.recurrence);
+            setEditTime(format(item.timestamp, 'HH:mm'));
+          }}>
+          <Pencil size={18} />{t.ui.edit}
+        </button>
+        <button type="button" className="flex w-full items-center gap-3 rounded-xl p-4 font-semibold text-red-600 hover:bg-red-50"
+          onClick={() => { actions.current?.close(); setDeletingItem(actionItem.current); }}>
+          <Trash2 size={18} />{t.ui.delete}
+        </button>
+        <button type="button" className="w-full border-t border-slate-100 py-3 text-sm font-medium text-slate-600" onClick={() => actions.current?.close()}>{t.editModal.cancel}</button>
+      </dialog>
+
       {/* Edit Modal */}
       <AnimatePresence>
         {editingItem && (
@@ -2064,40 +2045,45 @@ export default function App() {
               className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
             />
             <motion.div 
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white border-4 border-ink p-6 md:p-8 w-full max-w-md shadow-[10px_10px_0px_#000]"
+              initial={{ scale: 0.98, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.98, opacity: 0 }}
+              role="dialog" aria-modal="true" aria-label={t.editModal.title}
+              className="relative max-h-full overflow-y-auto overscroll-contain bg-white rounded-2xl p-5 w-full max-w-md shadow-xl"
             >
-              <h3 className="text-xl font-black uppercase tracking-tighter mb-6">{t.editModal.title}</h3>
+              <h3 className="text-xl font-semibold mb-4">{t.editModal.title}</h3>
               
               <div className="space-y-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-neutral-400">{t.editModal.text}</label>
+                  <label className="text-sm font-medium text-slate-600">{t.editModal.text}</label>
                   <input 
                     type="text" 
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
-                    className="w-full border-2 border-ink p-3 text-lg font-bold outline-none rounded-sm"
+                    className="w-full rounded-xl border border-slate-300 p-3 focus:outline-teal-700"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <PhotoPicker language={language} images={photosOf(editingItem)} busy={processingPhoto}
+                  onPick={files => handleImageChange(files, editingItem)}
+                  onRemove={index => setEditingItem({ ...editingItem, ...photoFields(photosOf(editingItem).filter((_, i) => i !== index)) })} />
+
+                <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase text-neutral-400">{t.editModal.time}</label>
+                    <label className="text-sm font-medium text-slate-600">{t.editModal.time}</label>
                     <input 
                       type="time" 
                       value={editTime}
                       onChange={(e) => setEditTime(e.target.value)}
-                      className="w-full border-2 border-ink p-2 font-bold outline-none rounded-sm"
+                      className="min-w-0 w-full min-h-11 rounded-xl border border-slate-300 bg-white p-2 focus:outline-teal-700"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold uppercase text-neutral-400">{t.editModal.category}</label>
+                    <label className="text-sm font-medium text-slate-600">{t.editModal.category}</label>
                     <select 
                       value={editCategory}
                       onChange={(e) => setEditCategory(e.target.value)}
-                      className="w-full border-2 border-ink p-2 font-bold outline-none rounded-sm"
+                      className="min-w-0 w-full min-h-11 rounded-xl border border-slate-300 bg-white p-2 focus:outline-teal-700"
                     >
                       <option value="">{t.ui.uncategorized}</option>
                       {categories.map(c => <option key={c} value={c}>{c}</option>)}
@@ -2106,27 +2092,27 @@ export default function App() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold uppercase text-neutral-400">{t.editModal.repeat}</label>
+                  <label className="text-sm font-medium text-slate-600">{t.editModal.repeat}</label>
                   <select 
                     value={editRecurrence}
                     onChange={(e) => setEditRecurrence(e.target.value as RecurrenceType)}
-                    className="w-full border-2 border-ink p-2 font-bold outline-none rounded-sm"
+                    className="min-w-0 w-full min-h-11 rounded-xl border border-slate-300 bg-white p-2 focus:outline-teal-700"
                   >
                     {RECURRENCE_OPTIONS.map(o => <option key={o.value} value={o.value}>{t.recurrence[o.labelKey]}</option>)}
                   </select>
                 </div>
               </div>
 
-              <div className="flex gap-3 mt-8">
+              <div className="flex gap-3 mt-5">
                 <button 
                   onClick={() => setEditingItem(null)}
-                  className="flex-1 p-3 border-2 border-ink font-bold uppercase text-sm hover:bg-neutral-50 transition-colors"
+                  className="flex-1 p-3 rounded-xl bg-slate-100 font-semibold text-sm hover:bg-slate-200 transition-colors"
                 >
                   {t.editModal.cancel}
                 </button>
                 <button 
-                  onClick={handleUpdateItem}
-                  className="flex-1 p-3 bg-ink text-white font-bold uppercase text-sm hover:opacity-90 transition-opacity"
+                  disabled={processingPhoto || !editText.trim()} onClick={handleUpdateItem}
+                  className="flex-1 p-3 rounded-xl bg-teal-700 text-white font-semibold text-sm disabled:opacity-50 hover:opacity-90 transition-opacity"
                 >
                   {t.editModal.save}
                 </button>

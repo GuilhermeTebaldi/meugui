@@ -32,7 +32,9 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
     const main = container.current?.closest('main');
     if (main) main.scrollTop = chart ? 0 : previousScroll.current;
   }, [chart]);
-  const dirty = values.some((value, index) => value !== fieldsFor(date)[index]);
+  const stored = fieldsFor(date);
+  const dirty = values.some((value, index) => value !== stored[index]);
+  const saved = !dirty && stored[0] !== '';
   const canLeave = () => !dirty || window.confirm(t.discard);
   const selectDate = (next: string) => {
     if (!next || next === date || !canLeave()) return;
@@ -41,6 +43,7 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
     setStatus(null);
   };
   const submit = () => {
+    if (saved) return;
     if (values.some(value => !/^\d+$/.test(value) || Number(value) > 1000)) {
       setStatus('invalid');
       return;
@@ -82,7 +85,9 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
             </label>
           ))}
         </div>
-        <button type="submit" className="w-full flex items-center justify-center gap-2 min-h-12 rounded-xl bg-teal-700 text-white font-semibold hover:bg-teal-800"><Check size={19} />{t.save}</button>
+        <button type="submit" disabled={saved} className="w-full flex items-center justify-center gap-2 min-h-12 rounded-xl bg-teal-700 text-white font-semibold enabled:hover:bg-teal-800 disabled:bg-slate-200 disabled:text-slate-600">
+          <Check size={19} />{saved ? (language === 'it' ? 'Salvato' : 'Salvo') : t.save}
+        </button>
         {status && <p role="status" className={`text-sm text-center ${status === 'saved' ? 'text-teal-700' : 'text-red-600'}`}>{t[status]}</p>}
       </form>
       <section>

@@ -24,6 +24,7 @@ export interface AgendaItem {
   exceptionDates?: string[]; // ISO date strings to skip in recurring items
   recurrence: RecurrenceType;
   image?: string; // base64 string
+  extraImages?: string[];
 }
 
 export interface UserPreferences {
