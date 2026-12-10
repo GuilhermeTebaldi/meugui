@@ -1137,7 +1137,7 @@ export default function App() {
   return (
     <div className="app-shell flex flex-col bg-bg text-ink selection:bg-highlight/20 overflow-hidden">
       {/* Header */}
-      <header className="bg-white border-b-2 border-ink p-4 md:p-8 flex flex-col gap-4 z-30 shadow-sm flex-shrink-0">
+      <header className={`bg-white border-b-2 border-ink p-4 md:p-8 flex-col gap-4 z-30 shadow-sm flex-shrink-0 ${activeTab === 'notes' ? 'hidden' : activeTab === 'calendar' ? 'hidden lg:flex' : 'flex'}`}>
         <div className="max-w-6xl mx-auto w-full">
           <AnimatePresence initial={false}>
             {!isHeaderCollapsed && (
@@ -1447,19 +1447,19 @@ export default function App() {
       <main className="app-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar">
         <div className={`max-w-6xl mx-auto min-h-full pb-24 lg:pb-0 ${activeTab === 'notes' ? '' : 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0.5 bg-border'}`}>
           {/* Main Content */}
-        <section className={`bg-white p-6 md:p-10 space-y-8 ${activeTab === 'calendar' ? 'hidden lg:block' : 'block'}`}>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <section className={`bg-white p-4 md:p-10 space-y-4 md:space-y-8 ${activeTab === 'calendar' ? 'hidden lg:block' : 'block'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4 mb-3 md:mb-6">
             <h1 className="text-2xl md:text-4xl font-black tracking-tight text-ink uppercase min-w-0 break-words">
               {activeTab === 'notes' ? t.ui.notesTitle : format(selectedDate, 'eeee, dd/MM/yy', { locale: dateLocale })}
             </h1>
-            <div className="flex items-center gap-2 md:gap-3 w-full md:w-auto md:max-w-[70%] overflow-x-auto overflow-y-visible no-scrollbar flex-nowrap justify-start md:justify-end pb-2 md:pb-0">
-              <span className="text-[10px] md:text-sm font-bold text-neutral-400 uppercase tracking-widest whitespace-nowrap flex-shrink-0">
-                {activeTab === 'notes'
-                  ? t.ui.privateNotes
-                  : `${activeTab === 'visual' ? visualItems.length : filteredItems.length} ${t.ui.appointments}`}
-              </span>
+            <div className="flex items-center gap-2 md:gap-3 md:max-w-[70%] flex-wrap justify-end">
+              {activeTab !== 'notes' && (
+                <span className="text-[10px] md:text-sm font-bold text-neutral-400 uppercase tracking-widest whitespace-nowrap">
+                  {`${activeTab === 'visual' ? visualItems.length : filteredItems.length} ${t.ui.appointments}`}
+                </span>
+              )}
 
-              <div className="flex items-center border border-border rounded-sm overflow-hidden flex-shrink-0">
+              <div className="hidden lg:flex items-center border border-border rounded-sm overflow-hidden flex-shrink-0">
                 <button
                   onClick={() => setActiveTab('list')}
                   className={`px-2.5 md:px-3 py-2 text-[10px] font-black uppercase tracking-wider md:tracking-widest transition-colors flex items-center gap-1.5 whitespace-nowrap ${
@@ -1488,15 +1488,6 @@ export default function App() {
                   {t.ui.notes}
                 </button>
               </div>
-
-              {activeTab !== 'notes' && filterCategory !== 'Tudo' && (
-                <button
-                  onClick={() => setFilterCategory('Tudo')}
-                  className="px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider md:tracking-widest border border-border rounded-sm text-neutral-500 hover:text-ink hover:border-ink transition-colors whitespace-nowrap flex-shrink-0"
-                >
-                  {t.ui.seeAll}
-                </button>
-              )}
 
               <div className="relative flex-shrink-0" ref={settingsRef}>
                 <button
@@ -1562,7 +1553,12 @@ export default function App() {
                       <Upload size={12} />
                       {t.ui.restore}
                     </button>
-                    <div className="px-3 py-2 border-t border-border mt-1 text-[10px] text-neutral-400">
+                    <div className="px-3 py-2 border-t border-border mt-1 text-xs text-neutral-500 space-y-2">
+                      <p className="font-semibold">{t.ui.info}</p>
+                      <p>{t.ui.privacy}</p>
+                      <p className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-green-500" />{t.ui.operational}</p>
+                    </div>
+                    <div className="px-3 py-2 border-t border-border text-[10px] text-neutral-400">
                       {t.weather.title}: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Open-Meteo</a> · <a href="https://www.geonames.org/" target="_blank" rel="noreferrer" className="underline">GeoNames</a>
                     </div>
                   </div>, document.body
@@ -1704,16 +1700,16 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-4 border border-border rounded-sm bg-neutral-50">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
+                    <div className="p-2 sm:p-4 min-w-0 border border-border rounded-sm bg-neutral-50">
                       <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-1">{t.ui.total}</p>
                       <p className="text-2xl font-black text-ink">{visualSummary.total}</p>
                     </div>
-                    <div className="p-4 border border-border rounded-sm bg-neutral-50">
+                    <div className="p-2 sm:p-4 min-w-0 border border-border rounded-sm bg-neutral-50">
                       <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-1">{t.ui.pending}</p>
                       <p className="text-2xl font-black text-ink">{visualSummary.pending}</p>
                     </div>
-                    <div className="p-4 border border-border rounded-sm bg-neutral-50">
+                    <div className="p-2 sm:p-4 min-w-0 border border-border rounded-sm bg-neutral-50">
                       <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-1">{t.ui.completed}</p>
                       <p className="text-2xl font-black text-green-600">{visualSummary.completed}</p>
                     </div>
@@ -1886,26 +1882,35 @@ export default function App() {
                               {t.ui.doneAt} {format(completedAt, 'HH:mm')}
                             </div>
                           )}
-                          <div className="flex md:flex-col items-center md:items-end justify-between md:justify-end gap-2 mt-2 md:mt-0">
-                            <button 
-                              onClick={() => {
-                                setEditingItem(item);
-                                setEditText(item.text);
-                                setEditCategory(item.category);
-                                setEditRecurrence(item.recurrence);
-                                setEditTime(format(item.timestamp, 'HH:mm'));
-                              }}
-                              className="text-highlight hover:underline text-[10px] font-bold uppercase transition-colors"
-                            >
-                              {t.ui.edit}
-                            </button>
-                            <button 
-                              onClick={() => setDeletingItem(item)}
-                              className="text-red-500 hover:text-red-700 text-[10px] font-bold uppercase transition-colors"
-                            >
-                              {t.ui.delete}
-                            </button>
-                          </div>
+                          <details name="agenda-item-actions" className="ml-auto md:ml-0 text-right">
+                            <summary aria-label={t.titles.options} title={t.titles.options} className="ml-auto min-h-11 min-w-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden flex items-center justify-center rounded-sm text-neutral-500 hover:bg-neutral-100">
+                              <MoreHorizontal size={21} />
+                            </summary>
+                            <div className="flex flex-col items-stretch gap-1 min-w-24">
+                              <button type="button"
+                                onClick={(event) => {
+                                  event.currentTarget.closest('details')?.removeAttribute('open');
+                                  setEditingItem(item);
+                                  setEditText(item.text);
+                                  setEditCategory(item.category);
+                                  setEditRecurrence(item.recurrence);
+                                  setEditTime(format(item.timestamp, 'HH:mm'));
+                                }}
+                                className="min-h-11 px-2 text-highlight hover:bg-neutral-50 text-xs font-bold transition-colors"
+                              >
+                                {t.ui.edit}
+                              </button>
+                              <button type="button"
+                                onClick={(event) => {
+                                  event.currentTarget.closest('details')?.removeAttribute('open');
+                                  setDeletingItem(item);
+                                }}
+                                className="min-h-11 px-2 text-red-500 hover:bg-red-50 text-xs font-bold transition-colors"
+                              >
+                                {t.ui.delete}
+                              </button>
+                            </div>
+                          </details>
                         </div>
                       </motion.div>
                     );
@@ -2001,19 +2006,6 @@ export default function App() {
             </button>
           </div>
 
-          <div className="space-y-4">
-            <h4 className="text-[11px] font-black text-neutral-400 uppercase tracking-widest">{t.ui.info}</h4>
-            <div className="p-5 bg-white border-2 border-ink rounded-sm space-y-3">
-              <p className="text-[13px] leading-relaxed font-bold italic">
-                {t.ui.privacy}
-              </p>
-              <div className="h-0.5 bg-ink w-full opacity-10" />
-              <p className="text-[13px] leading-relaxed flex items-center gap-2 font-medium">
-                <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                {t.ui.operational}
-              </p>
-            </div>
-          </div>
         </aside>
         </div>
       </main>

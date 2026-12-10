@@ -6,8 +6,8 @@ import { readConeNote } from '../lib/cones';
 import ConeReadings from './ConeReadings';
 
 const labels = {
-  pt: { newNote: 'Nova nota', newList: 'Nova lista', back: 'Notas', title: 'Título', text: 'Escreva sua nota…', item: 'Novo item…', add: 'Adicionar item', reset: 'Limpar marcações', remove: 'Excluir', confirm: 'Excluir esta nota?', empty: 'Suas notas ficam aqui.', search: 'Pesquisar notas…', noResults: 'Nenhuma nota encontrada.', untitled: 'Sem título', checklist: 'Lista', saved: 'Salvo neste dispositivo', removeItem: 'Excluir item' },
-  it: { newNote: 'Nuova nota', newList: 'Nuova lista', back: 'Note', title: 'Titolo', text: 'Scrivi la tua nota…', item: 'Nuova voce…', add: 'Aggiungi voce', reset: 'Azzera spunte', remove: 'Elimina', confirm: 'Eliminare questa nota?', empty: 'Le tue note saranno qui.', search: 'Cerca nelle note…', noResults: 'Nessuna nota trovata.', untitled: 'Senza titolo', checklist: 'Lista', saved: 'Salvato su questo dispositivo', removeItem: 'Elimina voce' },
+  pt: { create: 'Criar', newNote: 'Nova nota', newList: 'Nova lista', back: 'Notas', title: 'Título', text: 'Escreva sua nota…', item: 'Novo item…', add: 'Adicionar item', reset: 'Limpar marcações', remove: 'Excluir', confirm: 'Excluir esta nota?', empty: 'Suas notas ficam aqui.', search: 'Pesquisar notas…', noResults: 'Nenhuma nota encontrada.', untitled: 'Sem título', checklist: 'Lista', saved: 'Salvo neste dispositivo', removeItem: 'Excluir item' },
+  it: { create: 'Crea', newNote: 'Nuova nota', newList: 'Nuova lista', back: 'Note', title: 'Titolo', text: 'Scrivi la tua nota…', item: 'Nuova voce…', add: 'Aggiungi voce', reset: 'Azzera spunte', remove: 'Elimina', confirm: 'Eliminare questa nota?', empty: 'Le tue note saranno qui.', search: 'Cerca nelle note…', noResults: 'Nessuna nota trovata.', untitled: 'Senza titolo', checklist: 'Lista', saved: 'Salvato su questo dispositivo', removeItem: 'Elimina voce' },
 };
 
 export default function Notes({ data, language, onChange }: {
@@ -81,10 +81,13 @@ export default function Notes({ data, language, onChange }: {
   const filtered = documents.filter(item => `${item.title}\n${item.content}\n${item.pendingItem ?? ''}\n${item.items.map(row => row.text).join('\n')}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex gap-2">
-        <button type="button" onClick={() => create('text')} className={`${button} bg-amber-50 text-amber-800 flex-1`}><FileText size={18} />{t.newNote}</button>
-        <button type="button" onClick={() => create('checklist')} className={`${button} bg-amber-50 text-amber-800 flex-1`}><ListChecks size={18} />{t.newList}</button>
-      </div>
+      <details className="rounded-xl bg-amber-50 text-amber-800">
+        <summary className={`${button} cursor-pointer list-none [&::-webkit-details-marker]:hidden justify-start`}><Plus size={19} /><span className="flex-1">{t.create}</span><ChevronRight size={18} /></summary>
+        <div className="border-t border-amber-100 px-2 pb-2">
+          <button type="button" onClick={() => create('text')} className={`${button} w-full justify-start hover:bg-amber-100`}><FileText size={18} />{t.newNote}</button>
+          <button type="button" onClick={() => create('checklist')} className={`${button} w-full justify-start hover:bg-amber-100`}><ListChecks size={18} />{t.newList}</button>
+        </div>
+      </details>
       <button type="button" onClick={() => setConeDate('')} className="w-full min-h-11 flex items-center gap-3 rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-left font-semibold text-teal-800">
         <span className="flex-1">{language === 'it' ? 'Cono di oggi' : 'Cone de hoje'}</span><ChevronRight size={18} />
       </button>
