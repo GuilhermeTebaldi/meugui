@@ -1450,8 +1450,8 @@ export default function App() {
       <main ref={scrollArea} className="app-scroll flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden no-scrollbar">
         <div className={`max-w-6xl mx-auto min-h-full ${activeTab === 'calendar' ? 'max-lg:h-full' : 'pb-24 lg:pb-0'} ${activeTab === 'notes' ? '' : 'grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-0.5 bg-border'}`}>
           {/* Main Content */}
-        <section className={`bg-white p-4 md:p-10 space-y-4 md:space-y-8 ${activeTab === 'calendar' ? 'hidden lg:block' : 'block'}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4 mb-3 md:mb-6">
+        <section className={`bg-white p-4 md:p-10 has-[[data-cone-view]]:pt-0 space-y-4 md:space-y-8 ${activeTab === 'calendar' ? 'hidden lg:block' : 'block'}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 md:gap-4 mb-3 md:mb-6 [section:has(>[data-cone-view])>&]:hidden">
             <h1 className="text-2xl md:text-4xl font-black tracking-tight text-ink uppercase min-w-0 break-words">
               {activeTab === 'notes' ? t.ui.notesTitle : isSearch ? t.ui.visual : format(selectedDate, 'eeee, dd/MM/yy', { locale: dateLocale })}
             </h1>

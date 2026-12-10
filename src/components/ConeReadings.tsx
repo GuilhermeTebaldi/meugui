@@ -9,9 +9,9 @@ const labels = {
   it: { today: 'Cono di oggi', title: 'Registro coni', back: 'Indietro', aerator: 'Aeratore', date: 'Data della misurazione', save: 'Salva misurazione', saved: 'Misurazione salvata su questo dispositivo', history: 'Storico', empty: 'Nessuna misurazione registrata.', error: 'Impossibile salvare la misurazione.', discard: 'Uscire senza salvare le modifiche?', invalid: 'Inserisci tutti e tre i valori tra 0 e 1000 mL/L.' },
 };
 
-export default function ConeReadings({ data, language, onChange, onBack, initialDate }: {
+export default function ConeReadings({ data, language, onChange, onBack }: {
   data: NotesData; language: 'pt' | 'it'; onChange: (next: NotesData) => boolean;
-  onBack: () => void; initialDate?: string;
+  onBack: () => void;
 }) {
   const t = labels[language];
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -20,8 +20,8 @@ export default function ConeReadings({ data, language, onChange, onBack, initial
     return record ? [record] : [];
   }).sort((a, b) => b.date.localeCompare(a.date));
   const fieldsFor = (date: string) => history.find(item => item.date === date)?.values.map(String) ?? ['', '', ''];
-  const [date, setDate] = useState(initialDate || today);
-  const [values, setValues] = useState(() => fieldsFor(initialDate || today));
+  const [date, setDate] = useState(today);
+  const [values, setValues] = useState(() => fieldsFor(today));
   const [status, setStatus] = useState<'saved' | 'error' | 'invalid' | null>(null);
   const dirty = values.some((value, index) => value !== fieldsFor(date)[index]);
   const canLeave = () => !dirty || window.confirm(t.discard);
@@ -46,8 +46,14 @@ export default function ConeReadings({ data, language, onChange, onBack, initial
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
-      <button type="button" onClick={() => { if (canLeave()) onBack(); }} className="flex items-center gap-2 min-h-11 text-sm font-medium text-amber-700"><ArrowLeft size={20} />{t.back}</button>
+    <div data-cone-view className="space-y-5 [&>form]:mx-auto [&>form]:max-w-xl [&>section]:mx-auto [&>section]:max-w-xl [&>h2]:mx-auto [&>h2]:max-w-xl">
+      <div className="sticky top-0 z-20 -mx-4 md:-mx-10 border-b border-teal-100 bg-white/95 backdrop-blur-md shadow-sm pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto max-w-xl py-1.5 px-2">
+          <button type="button" onClick={() => { if (canLeave()) onBack(); }} className="flex items-center gap-2 min-h-11 rounded-xl px-3 text-base font-semibold text-teal-800 hover:bg-teal-50 active:bg-teal-100">
+            <ArrowLeft size={21} />{t.back}
+          </button>
+        </div>
+      </div>
       <h2 className="text-xl font-semibold text-ink">{date === today ? t.today : t.title}</h2>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); submit(); }}>
         <label className="block text-sm font-medium text-neutral-500">

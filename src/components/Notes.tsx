@@ -17,7 +17,7 @@ export default function Notes({ data, language, onChange }: {
   const documents = data.documents ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [coneDate, setConeDate] = useState<string | null>(null);
+  const [showCones, setShowCones] = useState(false);
   const draftRef = useRef<HTMLInputElement>(null);
   const note = documents.find(item => item.id === selectedId);
   const draft = note?.pendingItem ?? '';
@@ -36,7 +36,7 @@ export default function Notes({ data, language, onChange }: {
   const title = (item: NoteDocument) => item.title.trim() || item.content.split('\n').find(line => line.trim()) || t.untitled;
   const button = 'min-h-11 px-3 py-2 rounded-xl flex items-center justify-center gap-2 text-sm font-medium';
 
-  if (coneDate !== null) return <ConeReadings data={data} language={language} onChange={onChange} onBack={() => setConeDate(null)} initialDate={coneDate || undefined} />;
+  if (showCones) return <ConeReadings data={data} language={language} onChange={onChange} onBack={() => setShowCones(false)} />;
 
   if (note) return (
     <div className="mx-auto max-w-3xl space-y-5" key={note.id}>
@@ -78,7 +78,7 @@ export default function Notes({ data, language, onChange }: {
     </div>
   );
 
-  const filtered = documents.filter(item => `${item.title}\n${item.content}\n${item.pendingItem ?? ''}\n${item.items.map(row => row.text).join('\n')}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const filtered = documents.filter(item => !readConeNote(item) && `${item.title}\n${item.content}\n${item.pendingItem ?? ''}\n${item.items.map(row => row.text).join('\n')}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <details className="rounded-xl bg-amber-50 text-amber-800">
@@ -88,17 +88,13 @@ export default function Notes({ data, language, onChange }: {
           <button type="button" onClick={() => create('checklist')} className={`${button} w-full justify-start hover:bg-amber-100`}><ListChecks size={18} />{t.newList}</button>
         </div>
       </details>
-      <button type="button" onClick={() => setConeDate('')} className="w-full min-h-11 flex items-center gap-3 rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-left font-semibold text-teal-800">
+      <button type="button" onClick={() => setShowCones(true)} className="w-full min-h-11 flex items-center gap-3 rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-left font-semibold text-teal-800">
         <span className="flex-1">{language === 'it' ? 'Cono di oggi' : 'Cone de hoje'}</span><ChevronRight size={18} />
       </button>
       <div className="relative"><Search size={18} className="absolute left-3 top-3 text-neutral-400" /><input aria-label={t.search} placeholder={t.search} value={query} onChange={event => setQuery(event.target.value)} className="w-full rounded-xl bg-neutral-100 py-3 pl-10 pr-3 text-base outline-none focus:ring-2 focus:ring-amber-300" /></div>
       <div className="divide-y divide-neutral-100">
         {filtered.map(item => (
-          <button type="button" key={item.id} onClick={() => {
-            const cone = readConeNote(item);
-            if (cone) setConeDate(cone.date);
-            else setSelectedId(item.id);
-          }} className="w-full flex items-center gap-3 py-5 text-left">
+          <button type="button" key={item.id} onClick={() => setSelectedId(item.id)} className="w-full flex items-center gap-3 py-5 text-left">
             {item.kind === 'checklist' ? <ListChecks size={21} className="text-amber-600 shrink-0" /> : <FileText size={21} className="text-amber-600 shrink-0" />}
             <div className="flex-1 min-w-0"><p className="font-semibold truncate">{title(item)}</p><p className="text-sm text-neutral-400 truncate mt-1">{item.kind === 'checklist' ? `${item.items.filter(row => row.checked).length}/${item.items.length} · ${item.items.map(row => row.text).join(', ')}` : item.content || t.text}</p></div>
             <ChevronRight size={18} className="text-neutral-300 shrink-0" />
