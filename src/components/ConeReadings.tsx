@@ -1,12 +1,14 @@
-import { useState } from 'react';
-import { ArrowLeft, Check, ChevronRight } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ChartColumn, Check, ChevronRight } from 'lucide-react';
 import { format } from 'date-fns';
 import type { NotesData } from '../types';
 import { readConeNote, saveConeNote } from '../lib/cones';
 
+import ConeChart from './ConeChart';
+
 const labels = {
-  pt: { today: 'Cone de hoje', title: 'Registro de cones', back: 'Voltar', aerator: 'Aerador', date: 'Data da medição', save: 'Salvar medição', saved: 'Medição salva neste dispositivo', history: 'Histórico', empty: 'Nenhuma medição registrada.', error: 'Não foi possível salvar a medição.', discard: 'Sair sem salvar as alterações?', invalid: 'Informe os três valores entre 0 e 1000 mL/L.' },
-  it: { today: 'Cono di oggi', title: 'Registro coni', back: 'Indietro', aerator: 'Aeratore', date: 'Data della misurazione', save: 'Salva misurazione', saved: 'Misurazione salvata su questo dispositivo', history: 'Storico', empty: 'Nessuna misurazione registrata.', error: 'Impossibile salvare la misurazione.', discard: 'Uscire senza salvare le modifiche?', invalid: 'Inserisci tutti e tre i valori tra 0 e 1000 mL/L.' },
+  pt: { chart: 'Ver gráfico', today: 'Cone de hoje', title: 'Registro de cones', back: 'Voltar', aerator: 'Aerador', date: 'Data da medição', save: 'Salvar medição', saved: 'Medição salva neste dispositivo', history: 'Histórico', empty: 'Nenhuma medição registrada.', error: 'Não foi possível salvar a medição.', discard: 'Sair sem salvar as alterações?', invalid: 'Informe os três valores entre 0 e 1000 mL/L.' },
+  it: { chart: 'Vedi grafico', today: 'Cono di oggi', title: 'Registro coni', back: 'Indietro', aerator: 'Aeratore', date: 'Data della misurazione', save: 'Salva misurazione', saved: 'Misurazione salvata su questo dispositivo', history: 'Storico', empty: 'Nessuna misurazione registrata.', error: 'Impossibile salvare la misurazione.', discard: 'Uscire senza salvare le modifiche?', invalid: 'Inserisci tutti e tre i valori tra 0 e 1000 mL/L.' },
 };
 
 export default function ConeReadings({ data, language, onChange, onBack }: {
@@ -23,6 +25,13 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
   const [date, setDate] = useState(today);
   const [values, setValues] = useState(() => fieldsFor(today));
   const [status, setStatus] = useState<'saved' | 'error' | 'invalid' | null>(null);
+  const [chart, setChart] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const previousScroll = useRef(0);
+  useLayoutEffect(() => {
+    const main = container.current?.closest('main');
+    if (main) main.scrollTop = chart ? 0 : previousScroll.current;
+  }, [chart]);
   const dirty = values.some((value, index) => value !== fieldsFor(date)[index]);
   const canLeave = () => !dirty || window.confirm(t.discard);
   const selectDate = (next: string) => {
@@ -46,14 +55,15 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
   };
 
   return (
-    <div data-cone-view className="space-y-5 [&>form]:mx-auto [&>form]:max-w-xl [&>section]:mx-auto [&>section]:max-w-xl [&>h2]:mx-auto [&>h2]:max-w-xl">
+    <div ref={container} data-cone-view className="space-y-5 [&>form]:mx-auto [&>form]:max-w-xl [&>section]:mx-auto [&>section]:max-w-xl [&>h2]:mx-auto [&>h2]:max-w-xl">
       <div className="sticky top-0 z-20 -mx-4 md:-mx-10 border-b border-teal-100 bg-white/95 backdrop-blur-md shadow-sm pt-[env(safe-area-inset-top)]">
         <div className="mx-auto max-w-xl py-1.5 px-2">
-          <button type="button" onClick={() => { if (canLeave()) onBack(); }} className="flex items-center gap-2 min-h-11 rounded-xl px-3 text-base font-semibold text-teal-800 hover:bg-teal-50 active:bg-teal-100">
+          <button type="button" onClick={() => { if (chart) setChart(false); else if (canLeave()) onBack(); }} className="flex items-center gap-2 min-h-11 rounded-xl px-3 text-base font-semibold text-teal-800 hover:bg-teal-50 active:bg-teal-100">
             <ArrowLeft size={21} />{t.back}
           </button>
         </div>
       </div>
+      {chart && history.length ? <ConeChart history={history} language={language} date={date} /> : <>
       <h2 className="text-xl font-semibold text-ink">{date === today ? t.today : t.title}</h2>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); submit(); }}>
         <label className="block text-sm font-medium text-neutral-500">
@@ -76,7 +86,15 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
         {status && <p role="status" className={`text-sm text-center ${status === 'saved' ? 'text-teal-700' : 'text-red-600'}`}>{t[status]}</p>}
       </form>
       <section>
-        <h3 className="mb-2 text-sm font-semibold text-neutral-500">{t.history}</h3>
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-sm font-semibold text-neutral-500">{t.history}</h3>
+          {history.length > 0 && <button type="button" onClick={() => {
+            previousScroll.current = container.current?.closest('main')?.scrollTop ?? 0;
+            setChart(true);
+          }} className="flex items-center gap-2 rounded-xl px-3 min-h-11 text-sm font-semibold bg-teal-50 text-teal-800">
+            <ChartColumn size={18} />{t.chart}
+          </button>}
+        </div>
         {history.length === 0 && <p className="text-sm text-neutral-400">{t.empty}</p>}
         <div className="divide-y divide-neutral-100">
           {history.map(record => (
@@ -86,6 +104,7 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
           ))}
         </div>
       </section>
+      </>}
     </div>
   );
 }
