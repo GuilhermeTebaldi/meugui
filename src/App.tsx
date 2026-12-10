@@ -60,6 +60,7 @@ import { parseNotes } from './lib/notes';
 import Notes from './components/Notes';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
+import { getSearchReferenceDates } from './lib/agendaSearch';
 
 type Language = 'pt' | 'it';
 
@@ -159,9 +160,9 @@ export const TRANSLATIONS = {
     scheduling: { time: 'Horário', confirm: 'Confirmar agendamento', cancel: 'Cancelar' },
     recurrence: { none: 'Não repetir', daily: 'Diário', weekly: 'Semanal', monthly: 'Mensal', workdays: 'Seg-Sex', monSat: 'Seg-Sáb' },
     alerts: { load: 'Nao foi possivel carregar os dados salvos neste dispositivo.', save: 'Falha ao salvar. Faça um backup agora para evitar perdas.', notes: 'Nao foi possivel salvar o bloco de notas neste dispositivo.', invalidBackup: 'Backup invalido. Selecione um arquivo JSON gerado pelo sistema.', invalidImage: 'Nao foi possivel abrir essa foto no navegador. No iPhone, ajuste a camera para Mais Compativel/JPEG ou escolha uma foto JPG/PNG.' },
-    placeholders: { task: 'Ex: Preciso ir ao médico às 14h', newCategory: 'Nova...', search: 'Pesquisar marcações do dia...', notes: 'Escreva suas notas aqui...' },
+    placeholders: { task: 'Ex: Preciso ir ao médico às 14h', newCategory: 'Nova...', search: 'Pesquisar em todas as marcações...', notes: 'Escreva suas notas aqui...' },
     titles: { addNow: 'Registrar agora', addNowDisabled: 'O botão Agora só funciona no dia atual', collapseOpen: 'Mostrar formulário', collapseClose: 'Ver apenas compromissos', options: 'Opções', openOptions: 'Abrir opções', clearSearch: 'Limpar pesquisa', today: 'Dia atual', completedOnDay: 'Tarefas concluídas neste dia', speechInput: 'Falar para escrever', speechInputListening: 'Ouvindo...' },
-    ui: { all: 'Tudo', now: 'Agora', today: 'Hoje', schedule: 'Agendar', repeat: 'Repetir:', recentTexts: 'Recentes', notesTitle: 'Bloco de Notas', privateNotes: 'Notas', appointments: ' notas', list: 'Lista', visual: 'Visual', notes: 'Notas', calendar: 'Calendário', seeAll: 'Ver Tudo', backup: 'Backup', restore: 'Restaurar', language: 'Linguagem', portuguese: 'Português', italian: 'Italiano', searchTopic: 'Tópico: Marcações do dia', results: 'resultado(s)', noResults: 'Nenhuma marcação encontrada.', showing: 'Mostrando', of: 'de', freeNotes: 'Espaço livre para anotações rápidas.', chars: 'chars', lastUpdate: 'Ultima atualizacao:', noUpdate: 'Sem atualizacao', day: 'Dia', week: 'Semana', total: 'Total', pending: 'Pendentes', completed: 'Concluídos', noVisualItems: 'Sem itens para visualizar', uncategorized: 'Sem categoria', completedLower: 'concluídos', noCategoryItems: 'Sem marcações nesta categoria.', emptyList: 'Lista vazia', info: 'Informações', privacy: 'Sua agenda é 100% privada e reside apenas neste dispositivo.', operational: 'Sistema Operacional', agenda: 'Agenda', edit: 'Editar', delete: 'Excluir', close: 'FECHAR', doneAt: 'Feito às', timeConnector: 'às' },
+    ui: { all: 'Tudo', now: 'Agora', today: 'Hoje', schedule: 'Agendar', repeat: 'Repetir:', recentTexts: 'Recentes', notesTitle: 'Bloco de Notas', privateNotes: 'Notas', appointments: ' notas', list: 'Lista', visual: 'Visual', notes: 'Notas', calendar: 'Calendário', seeAll: 'Ver Tudo', backup: 'Backup', restore: 'Restaurar', language: 'Linguagem', portuguese: 'Português', italian: 'Italiano', searchTopic: 'Todas as marcações', showMore: 'Mostrar mais resultados', results: 'resultado(s)', noResults: 'Nenhuma marcação encontrada.', showing: 'Mostrando', of: 'de', freeNotes: 'Espaço livre para anotações rápidas.', chars: 'chars', lastUpdate: 'Ultima atualizacao:', noUpdate: 'Sem atualizacao', day: 'Dia', week: 'Semana', total: 'Total', pending: 'Pendentes', completed: 'Concluídos', noVisualItems: 'Sem itens para visualizar', uncategorized: 'Sem categoria', completedLower: 'concluídos', noCategoryItems: 'Sem marcações nesta categoria.', emptyList: 'Lista vazia', info: 'Informações', privacy: 'Sua agenda é 100% privada e reside apenas neste dispositivo.', operational: 'Sistema Operacional', agenda: 'Agenda', edit: 'Editar', delete: 'Excluir', close: 'FECHAR', doneAt: 'Feito às', timeConnector: 'às' },
     editModal: { title: 'Editar Compromisso', text: 'Texto', time: 'Hora', category: 'Categoria', repeat: 'Repetir', cancel: 'Cancelar', save: 'Salvar' },
     undoModal: { eyebrow: 'Desfazer conclusão', title: 'Perder horário salvo?', beforeDate: 'Esta tarefa foi marcada como feita em', afterDate: 'Ao desfazer, esse horário será apagado.', keep: 'Manter', undo: 'Desfazer' },
     deleteModal: { title: 'Excluir Compromisso', single: 'Tem certeza que deseja excluir este compromisso?', recurring: 'Este é um compromisso recorrente. Como deseja excluí-lo?', cancel: 'Cancelar', delete: 'Excluir', onlyThisDate: 'Apenas desta data', allOccurrences: 'Todas as ocorrências' },
@@ -186,9 +187,9 @@ export const TRANSLATIONS = {
     scheduling: { time: 'Orario', confirm: 'Conferma programmazione', cancel: 'Annulla' },
     recurrence: { none: 'Non ripetere', daily: 'Giornaliero', weekly: 'Settimanale', monthly: 'Mensile', workdays: 'Lun-Ven', monSat: 'Lun-Sab' },
     alerts: { load: 'Non è stato possibile caricare i dati salvati su questo dispositivo.', save: 'Salvataggio non riuscito. Crea subito un backup per evitare perdite.', notes: 'Non è stato possibile salvare il blocco note su questo dispositivo.', invalidBackup: 'Backup non valido. Seleziona un file JSON generato dal sistema.', invalidImage: 'Non è stato possibile aprire questa foto nel browser. Su iPhone, imposta la fotocamera su Massima compatibilità/JPEG oppure scegli una foto JPG/PNG.' },
-    placeholders: { task: 'Es: Devo andare dal medico alle 14:00', newCategory: 'Nuova...', search: 'Cerca le voci del giorno...', notes: 'Scrivi qui le tue note...' },
+    placeholders: { task: 'Es: Devo andare dal medico alle 14:00', newCategory: 'Nuova...', search: 'Cerca in tutte le voci...', notes: 'Scrivi qui le tue note...' },
     titles: { addNow: 'Registra adesso', addNowDisabled: 'Il pulsante Adesso funziona solo nel giorno corrente', collapseOpen: 'Mostra modulo', collapseClose: 'Mostra solo impegni', options: 'Opzioni', openOptions: 'Apri opzioni', clearSearch: 'Cancella ricerca', today: 'Giorno corrente', completedOnDay: 'Attività completate in questo giorno', speechInput: 'Parla per scrivere', speechInputListening: 'In ascolto...' },
-    ui: { all: 'Tutto', now: 'Adesso', today: 'Oggi', schedule: 'Programma', repeat: 'Ripeti:', recentTexts: 'Recenti', notesTitle: 'Blocco Note', privateNotes: 'Note private', appointments: 'Impegni', list: 'Lista', visual: 'Visuale', notes: 'Note', calendar: 'Calendario', seeAll: 'Vedi Tutto', backup: 'Backup', restore: 'Ripristina', language: 'Lingua', portuguese: 'Portoghese', italian: 'Italiano', searchTopic: 'Argomento: Voci del giorno', results: 'risultato/i', noResults: 'Nessuna voce trovata.', showing: 'Mostrando', of: 'di', freeNotes: 'Spazio libero per annotazioni rapide.', chars: 'caratteri', lastUpdate: 'Ultimo aggiornamento:', noUpdate: 'Nessun aggiornamento', day: 'Giorno', week: 'Settimana', total: 'Totale', pending: 'In sospeso', completed: 'Completati', noVisualItems: 'Nessun elemento da visualizzare', uncategorized: 'Senza categoria', completedLower: 'completati', noCategoryItems: 'Nessuna voce in questa categoria.', emptyList: 'Lista vuota', info: 'Informazioni', privacy: 'La tua agenda è privata al 100% e resta solo su questo dispositivo.', operational: 'Sistema operativo', agenda: 'Agenda', edit: 'Modifica', delete: 'Elimina', close: 'CHIUDI', doneAt: 'Fatto alle', timeConnector: 'alle' },
+    ui: { all: 'Tutto', now: 'Adesso', today: 'Oggi', schedule: 'Programma', repeat: 'Ripeti:', recentTexts: 'Recenti', notesTitle: 'Blocco Note', privateNotes: 'Note private', appointments: 'Impegni', list: 'Lista', visual: 'Visuale', notes: 'Note', calendar: 'Calendario', seeAll: 'Vedi Tutto', backup: 'Backup', restore: 'Ripristina', language: 'Lingua', portuguese: 'Portoghese', italian: 'Italiano', searchTopic: 'Tutte le voci', showMore: 'Mostra altri risultati', results: 'risultato/i', noResults: 'Nessuna voce trovata.', showing: 'Mostrando', of: 'di', freeNotes: 'Spazio libero per annotazioni rapide.', chars: 'caratteri', lastUpdate: 'Ultimo aggiornamento:', noUpdate: 'Nessun aggiornamento', day: 'Giorno', week: 'Settimana', total: 'Totale', pending: 'In sospeso', completed: 'Completati', noVisualItems: 'Nessun elemento da visualizzare', uncategorized: 'Senza categoria', completedLower: 'completati', noCategoryItems: 'Nessuna voce in questa categoria.', emptyList: 'Lista vuota', info: 'Informazioni', privacy: 'La tua agenda è privata al 100% e resta solo su questo dispositivo.', operational: 'Sistema operativo', agenda: 'Agenda', edit: 'Modifica', delete: 'Elimina', close: 'CHIUDI', doneAt: 'Fatto alle', timeConnector: 'alle' },
     editModal: { title: 'Modifica Impegno', text: 'Testo', time: 'Ora', category: 'Categoria', repeat: 'Ripeti', cancel: 'Annulla', save: 'Salva' },
     undoModal: { eyebrow: 'Annulla completamento', title: "Perdere l'orario salvato?", beforeDate: 'Questa attività è stata segnata come fatta il', afterDate: 'Se annulli, questo orario verrà cancellato.', keep: 'Mantieni', undo: 'Annulla' },
     deleteModal: { title: 'Elimina Impegno', single: 'Sei sicuro di voler eliminare questo impegno?', recurring: 'Questo è un impegno ricorrente. Come vuoi eliminarlo?', cancel: 'Annulla', delete: 'Elimina', onlyThisDate: 'Solo questa data', allOccurrences: 'Tutte le occorrenze' },
@@ -257,6 +258,7 @@ export default function App() {
   const [notes, setNotes] = useState<NotesData>({ content: '', updatedAt: null, documents: [] });
   const [notesLoaded, setNotesLoaded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchResultLimit, setSearchResultLimit] = useState(12);
   const [focusedItemId, setFocusedItemId] = useState<string | null>(null);
   const [isListeningToSpeech, setIsListeningToSpeech] = useState(false);
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
@@ -1029,10 +1031,8 @@ export default function App() {
     if (!normalizedSearchQuery) return [];
 
     return items
-      .filter((item) => checkItemVisibility(item, selectedDate))
-      .map((item) => {
-        const referenceDate = selectedDate;
-        const referenceDateKey = format(selectedDate, 'yyyy-MM-dd');
+      .flatMap((item) => getSearchReferenceDates(item, selectedDate).map((referenceDate) => {
+        const referenceDateKey = format(referenceDate, 'yyyy-MM-dd');
         const recurrenceLabel = getRecurrenceLabel(item.recurrence);
         const isDoneOnReferenceDate = (item.completedDates || []).includes(referenceDateKey);
         const completedAt = getCompletionTimestamp(item, referenceDateKey);
@@ -1042,6 +1042,8 @@ export default function App() {
             item.category,
             recurrenceLabel,
             format(referenceDate, 'dd/MM/yy'),
+            format(referenceDate, 'dd/MM/yyyy'),
+            referenceDateKey,
             format(item.timestamp, 'HH:mm'),
             completedAt ? `${t.ui.doneAt} ${format(completedAt, 'HH:mm')}` : '',
             isDoneOnReferenceDate ? t.searchTerms.done : t.searchTerms.pending,
@@ -1064,7 +1066,7 @@ export default function App() {
           timeLabel: format(item.timestamp, 'HH:mm'),
           completedAtLabel: completedAt ? format(completedAt, 'HH:mm') : null,
         };
-      })
+      }))
       .filter((result): result is {
         id: string;
         text: string;
@@ -1077,12 +1079,12 @@ export default function App() {
         timeLabel: string;
         completedAtLabel: string | null;
       } => result !== null)
-      .sort((a, b) => b.timestamp - a.timestamp);
+      .sort((a, b) => b.referenceDate.getTime() - a.referenceDate.getTime() || b.timestamp - a.timestamp);
   }, [items, normalizedSearchQuery, selectedDate, language]);
 
   const visibleAgendaResults = useMemo(
-    () => searchAgendaResults.slice(0, 12),
-    [searchAgendaResults]
+    () => searchAgendaResults.slice(0, searchResultLimit),
+    [searchAgendaResults, searchResultLimit]
   );
 
   const handleCategoryFilterSelect = (category: string) => {
@@ -1590,7 +1592,7 @@ export default function App() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => { setSearchQuery(e.target.value); setSearchResultLimit(12); }}
                 placeholder={t.placeholders.search}
                 className="w-full h-11 pl-10 pr-10 border-2 border-border rounded-sm text-sm font-medium outline-none focus:border-ink"
               />
@@ -1624,7 +1626,7 @@ export default function App() {
                     <div className="space-y-1.5">
                       {visibleAgendaResults.map((result) => (
                         <button
-                          key={result.id}
+                          key={`${result.id}-${result.referenceDateLabel}`}
                           onClick={() => openAgendaForItem(result.id, result.referenceDate)}
                           className="w-full text-left p-2 rounded-sm border border-transparent hover:border-border hover:bg-white transition-colors"
                         >
@@ -1642,9 +1644,14 @@ export default function App() {
                   )}
 
                   {searchAgendaResults.length > visibleAgendaResults.length && (
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
-                      {t.ui.showing} {visibleAgendaResults.length} {t.ui.of} {searchAgendaResults.length}
-                    </p>
+                    <div className="space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+                        {t.ui.showing} {visibleAgendaResults.length} {t.ui.of} {searchAgendaResults.length}
+                      </p>
+                      <button type="button" onClick={() => setSearchResultLimit(limit => limit + 12)} className="w-full min-h-10 border border-border rounded-sm text-sm font-medium hover:bg-white">
+                        {t.ui.showMore}
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
