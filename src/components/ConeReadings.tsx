@@ -5,6 +5,7 @@ import type { NotesData } from '../types';
 import { readConeNote, saveConeNote } from '../lib/cones';
 
 import { coneImage, coneReport } from '../lib/coneShare';
+import ConeCalendar from './ConeCalendar';
 import ConeChart from './ConeChart';
 
 const labels = {
@@ -103,10 +104,8 @@ export default function ConeReadings({ data, language, onChange, onBack }: {
       {chart && history.length ? <ConeChart history={history} language={language} date={date} /> : <>
       <h2 className="text-xl font-semibold text-ink">{date === today ? t.today : t.title}</h2>
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); submit(); }}>
-        <label className="block text-sm font-medium text-neutral-500">
-          {t.date}
-          <input type="date" required value={date} onChange={event => selectDate(event.target.value)} className="mt-1 block w-full min-w-0 min-h-11 rounded-xl border border-neutral-200 bg-white px-3 text-ink" />
-        </label>
+        <ConeCalendar label={t.date} language={language} date={date} today={today}
+          measured={new Set(history.map(record => record.date))} onSelect={selectDate} />
         <div className="relative w-full">
           <img ref={map} src="/depurazione.svg" alt="" className="block w-full h-auto" />
           {values.map((value, index) => (
