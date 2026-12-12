@@ -244,7 +244,13 @@ export default function App() {
   const [punch, setPunch] = useState<Punch | null>(() => {
     try { return readPunch(localStorage); } catch { return null; }
   });
-  const [ledgerOpen, setLedgerOpen] = useState(Boolean(punch));
+  const [ledgerOpen, setLedgerOpen] = useState(() => {
+    try { return Boolean(punch) || localStorage.getItem('agenda_mental_last_screen') === 'ledger'; }
+    catch { return Boolean(punch); }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('agenda_mental_last_screen', ledgerOpen ? 'ledger' : 'notes'); } catch {}
+  }, [ledgerOpen]);
   useEffect(() => {
     const resume = () => {
       try {
