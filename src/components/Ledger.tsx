@@ -29,7 +29,7 @@ export default function Ledger({ language, punch, onPunchChange, onClose }: {
   const [editingUnit, setEditingUnit] = useState(false);
   const [pencil, setPencil] = useState<'name' | 'unit' | null>(null);
   const [value, setValue] = useState('');
-  const [method, setMethod] = useState<Method | null>(null);
+  const [method, setMethod] = useState<Method | null>('punch');
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [selectedEntry, setSelectedEntry] = useState('');
@@ -68,12 +68,12 @@ export default function Ledger({ language, punch, onPunchChange, onClose }: {
   useEffect(() => {
     if (!punch) return;
     setBook(punch.book); setName(punch.name); setUnit('hours'); setFixedUnit('hours'); setDate(punch.date);
-    setEditingName(false); setEditingUnit(false); setEditingEntry(null); setPencil(null); setMethod(null);
+    setEditingName(false); setEditingUnit(false); setEditingEntry(null); setPencil(null); setMethod('punch');
     setSearch(false); setMessage('');
   }, [punch]);
   const currentName = book ? bookName(localStorage, book) : '';
   const ready = Boolean(book && fixedUnit && !editingName && !editingUnit);
-  const panel = punch ? 'punch' : ready ? method : null;
+  const panel = punch ? 'punch' : ready ? (unit === 'hours' ? method : 'value') : null;
   const interval = panel === 'interval' ? workInterval(date, startTime, endTime) : null;
   const series = entries.filter(e => e.unit === unit && e.book?.toLowerCase() === book.toLowerCase());
   const marked = new Set(series.map(e => e.date));
