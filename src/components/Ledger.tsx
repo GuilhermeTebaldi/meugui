@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, FileText, Search } from 'lucide-react';
+import { CalendarDays, FileText, Search, Plus, BookOpen } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import ConeCalendar from './ConeCalendar';
 import { formatAmount, parseAmount, prefix, readEntries, type Entry, type Unit } from '../lib/ledger';
@@ -8,7 +8,8 @@ const labels = {
   it: { title: 'Registro valori', name: 'Nome del registro', example: 'Es. Ore di lavoro', hours: 'Ore', money: 'Denaro', number: 'Quantità', unit: 'Unità', value: 'Valore', date: 'Data', save: 'Registra', saved: 'Valore registrato', notes: 'Note', calendar: 'Calendario', search: 'Cerca per periodo', from: 'Dal', to: 'Al', total: 'Totale', day: 'Totale del giorno', empty: 'Nessun valore registrato.', marker: 'Valori registrati', invalid: 'Controlla il valore inserito.', range: 'La data finale deve seguire quella iniziale.', error: 'Impossibile accedere ai dati sul dispositivo.', hint: '2,50 = 2 h 30 min · 2:50 = 2 h 50 min' },
   pt: { title: 'Registro de valores', name: 'Nome do registro', example: 'Ex. Horas de trabalho', hours: 'Horas', money: 'Dinheiro', number: 'Quantidade', unit: 'Unidade', value: 'Valor', date: 'Data', save: 'Registrar', saved: 'Valor registrado', notes: 'Notas', calendar: 'Calendário', search: 'Buscar por período', from: 'De', to: 'Até', total: 'Total', day: 'Total do dia', empty: 'Nenhum valor registrado.', marker: 'Valores registrados', invalid: 'Confira o valor informado.', range: 'A data final deve ser igual ou posterior à inicial.', error: 'Não foi possível acessar os dados no dispositivo.', hint: '2,50 = 2 h 30 min · 2:50 = 2 h 50 min' }
 };
-const field = 'mt-1 block w-full min-w-0 rounded border border-emerald-300 bg-white p-2 text-emerald-950';
+const field = 'mt-1.5 block min-h-11 w-full min-w-0 rounded-md border border-border bg-white px-3 text-base font-medium text-ink focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700';
+const label = 'block min-w-0 text-xs font-semibold text-slate-600';
 export default function Ledger({ language, onClose }: { language: 'pt' | 'it'; onClose: () => void }) {
   const t = labels[language];
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -52,42 +53,56 @@ export default function Ledger({ language, onClose }: { language: 'pt' | 'it'; o
       setEntries(readEntries(localStorage)); setName(entry.name); setValue(''); setSearch(false); setMessage(t.saved);
     } catch { setMessage(t.error); }
   }
-  return <main className="app-shell app-scroll overflow-y-auto bg-emerald-50 text-emerald-950">
-    <div className="mx-auto max-w-2xl pb-12">
-      <form onSubmit={save} className="space-y-3 border-b-2 border-emerald-700 bg-emerald-100 p-4">
-        <div className="flex items-center justify-between"><h1 className="text-xl font-bold">{t.title}</h1>
-          <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-2 rounded border border-emerald-700 px-3 font-semibold"><FileText size={17}/>{t.notes}</button></div>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-          <label>{t.name}<input required maxLength={100} list="ledger-names" placeholder={t.example} className={field} value={name} onChange={e => {
+  return <main className="app-shell app-scroll overflow-y-auto bg-bg text-ink">
+    <div className="mx-auto max-w-5xl pb-[max(2rem,env(safe-area-inset-bottom))] md:px-8 md:pt-8">
+      <form onSubmit={save} className="grid gap-4 border-t-4 border-t-emerald-700 border-b border-border bg-white px-4 pb-5 pt-4 sm:px-7 md:grid-cols-2 md:rounded-lg md:border md:border-t-4 md:shadow-sm">
+        <div className="mb-1 flex items-center justify-between gap-2 border-b border-border pb-3 md:col-span-2"><h1 className="text-2xl font-black uppercase leading-tight tracking-tight md:text-3xl">{t.title}</h1>
+          <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-2 rounded-md border border-border bg-bg px-3 text-xs font-bold uppercase tracking-wide"><FileText size={17}/>{t.notes}</button></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:col-span-2">
+          <label className={label}>{t.name}<input required maxLength={100} list="ledger-names" placeholder={t.example} className={field} value={name} onChange={e => {
             const next = e.target.value; setName(next);
             const previous = entries.find(item => item.name.toLowerCase() === next.trim().toLowerCase());
             if (previous) setUnit(previous.unit);
             setMessage('');
           }}/></label>
           <datalist id="ledger-names">{names.map(n => <option key={n} value={n}/>)}</datalist>
-          <label>{t.unit}<select className={field} value={unit} onChange={e => { setUnit(e.target.value as Unit); setMessage(''); }}>
+          <label className={label}>{t.unit}<select className={field} value={unit} onChange={e => { setUnit(e.target.value as Unit); setMessage(''); }}>
             {(['hours','money','number'] as const).map(u => <option key={u} value={u}>{t[u]}</option>)}</select></label>
         </div>
-        <label className="block">{t.value}<input required className={field} value={value} inputMode={unit === 'hours' ? 'text' : 'decimal'} onChange={e => { setValue(e.target.value); setMessage(''); }}/></label>
-        {unit === 'hours' && <p className="text-sm">{t.hint}</p>}
-        <ConeCalendar label={t.calendar} language={language} date={date} today={today} measured={new Set(series.map(e => e.date))}
-          markerLabel={t.marker} onSelect={day => { setDate(day); setSearch(false); setMessage(''); }}/>
-        <button className="w-full rounded bg-emerald-800 p-3 font-bold uppercase text-white">{t.save}</button>
-        {message && <p role="status">{message}</p>}
+        <div><label className={label}>{t.value}<input required placeholder="0" className={field + ' font-bold tabular-nums'} value={value} inputMode={unit === 'hours' ? 'text' : 'decimal'} onChange={e => { setValue(e.target.value); setMessage(''); }}/></label>
+        {unit === 'hours' && <p className="mt-1.5 text-xs text-slate-500">{t.hint}</p>}</div>
+        <div className="[&>div>span]:text-xs [&>div>span]:font-semibold [&>div>span]:text-slate-600 [&>div>button]:mt-1.5 [&>div>button]:rounded-md"><ConeCalendar label={t.calendar} language={language} date={date} today={today} measured={new Set(series.map(e => e.date))}
+          markerLabel={t.marker} onSelect={day => { setDate(day); setSearch(false); setMessage(''); }}/></div>
+        <button className="flex min-h-12 items-center justify-center gap-2 rounded-md bg-emerald-800 px-4 text-xs font-black uppercase tracking-widest text-white hover:bg-emerald-900 md:col-span-2"><Plus size={17}/>{t.save}</button>
+        {message && <p role="status" className="text-sm font-semibold md:col-span-2">{message}</p>}
       </form>
-      <section className="space-y-4 p-4">
-        <div className="flex gap-2">{[false,true].map(mode => <button key={String(mode)} type="button" aria-pressed={search === mode}
-          className="flex min-h-11 items-center gap-2 rounded border border-emerald-600 px-3 aria-pressed:bg-emerald-800 aria-pressed:text-white"
-          onClick={() => setSearch(mode)}>{mode ? <Search size={16}/> : <CalendarDays size={16}/>}{mode ? t.search : t.date}</button>)}</div>
-        {search && <div className="grid grid-cols-2 gap-3"><label>{t.from}<input className={field} type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)}/></label>
-          <label>{t.to}<input className={field} type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)}/></label></div>}
+      <section className="space-y-4 px-4 pt-5 sm:px-7 md:px-0 md:pt-7">
+        <div className="flex gap-5 border-b border-border">{[false,true].map(mode => <button key={String(mode)} type="button" aria-pressed={search === mode}
+          className="flex min-h-11 items-center gap-2 border-b-2 border-transparent px-1 text-xs font-bold uppercase tracking-wide text-slate-500 aria-pressed:border-emerald-700 aria-pressed:text-emerald-800"
+          onClick={() => setSearch(mode)}>{mode ? <Search size={16}/> : <CalendarDays size={16}/>}{mode ? t.search : language === 'it' ? 'Giorno' : 'Dia'}</button>)}</div>
+        {search && <div className="grid grid-cols-2 gap-3"><label className={label}>{t.from}<input className={field} type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)}/></label>
+          <label className={label}>{t.to}<input className={field} type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)}/></label></div>}
         {search && invalidRange ? <p role="alert">{t.range}</p> : <>
-          <h2 className="break-words text-xl font-bold">{name.trim() || t.title}</h2>
-          <table className="w-full bg-white text-left tabular-nums"><thead><tr className="border-b border-emerald-300"><th className="p-2">{t.date}</th><th className="p-2 text-right">{t.value}</th></tr></thead>
-          <tbody>{rows.map(e => <tr key={e.id} className="border-b border-emerald-100"><td className="p-2">{format(parseISO(e.date),'dd/MM/yyyy')}</td><td className="p-2 text-right">{display(e.amount)}</td></tr>)}</tbody></table>
-          {!rows.length && <p>{t.empty}</p>}
-          {!search && <p>{t.day} · {total(rows)}</p>}
-          <p className="flex justify-between rounded bg-emerald-800 p-3 font-bold text-white"><span>{t.total}</span>{total(search ? rows : series)}</p>
+          <div className="overflow-hidden rounded-lg border border-border bg-white shadow-sm">
+            <div className="border-l-4 border-emerald-700 px-4 py-4 sm:px-6">
+              <h2 className="break-words text-lg font-bold tracking-tight">{name.trim() || t.title}</h2>
+              <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3 tabular-nums">
+                <div><dt className="text-xs font-semibold text-slate-600">{t.total}</dt>
+                  <dd className="text-2xl font-black tracking-tight text-emerald-800">{total(search ? rows : series)}</dd></div>
+                {!search && <div className="border-l border-border pl-5"><dt className="text-xs font-semibold text-slate-600">{t.day}</dt>
+                  <dd className="text-2xl font-bold tracking-tight">{total(rows)}</dd></div>}
+              </dl>
+            </div>
+            {rows.length ? <table className="w-full text-left tabular-nums">
+              <thead className="border-y border-border bg-bg text-[11px] uppercase tracking-widest text-slate-600">
+                <tr><th className="px-4 py-2 sm:px-6">{t.date}</th><th className="px-4 py-2 text-right sm:px-6">{t.value}</th></tr>
+              </thead>
+              <tbody className="divide-y divide-border">{rows.map(e => <tr key={e.id}>
+                <td className="px-4 py-3 text-sm sm:px-6">{format(parseISO(e.date),'dd/MM/yyyy')}</td>
+                <td className="px-4 py-3 text-right font-semibold sm:px-6">{display(e.amount)}</td>
+              </tr>)}</tbody>
+            </table> : <p className="flex items-center gap-3 border-t border-border px-4 py-4 text-sm text-slate-500 sm:px-6"><BookOpen size={18}/>{t.empty}</p>}
+          </div>
         </>}
       </section>
     </div>
