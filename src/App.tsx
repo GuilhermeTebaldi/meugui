@@ -58,6 +58,7 @@ import { storage } from './lib/storage';
 import { parseNotes } from './lib/notes';
 import PhotoPicker from './components/PhotoPicker';
 import Notes from './components/Notes';
+import Ledger from './components/Ledger';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
 import { getSearchReferenceDates } from './lib/agendaSearch';
@@ -239,6 +240,7 @@ const photoFields = (photos: string[]) => ({
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
   const t = TRANSLATIONS[language];
   const dateLocale = language === 'it' ? it : ptBR;
 
@@ -1152,6 +1154,8 @@ export default function App() {
     return recentTexts.filter((text) => text.toLocaleLowerCase().includes(query));
   }, [inputText, recentTexts]);
 
+  if (ledgerOpen) return <Ledger language={language} onClose={() => setLedgerOpen(false)} />;
+
   return (
     <div className="app-shell flex flex-col bg-bg text-ink selection:bg-highlight/20 overflow-hidden">
       {/* Header */}
@@ -1432,6 +1436,9 @@ export default function App() {
                       ))}
                     </select>
                   </div>
+                  <button type="button" aria-label={language === 'it' ? 'Apri registro valori' : 'Abrir registro de valores'}
+                    onClick={() => setLedgerOpen(true)}
+                    className="grid min-h-11 min-w-11 place-items-center rounded-sm border border-emerald-700 bg-emerald-50 text-lg font-bold text-emerald-800">€</button>
                 </motion.div>
               )}
             </AnimatePresence>
