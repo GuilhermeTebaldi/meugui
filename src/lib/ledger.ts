@@ -1,6 +1,12 @@
 export type Unit = 'hours' | 'money' | 'number';
-export type Entry = { id: string; date: string; name: string; unit: Unit; amount: number; created: number };
+export type Entry = { id: string; book?: string; date: string; name: string; unit: Unit; amount: number; created: number };
 export const prefix = 'agenda_mental_ledger_v1:';
+
+export const settingsKey = 'agenda_mental_ledger_settings';
+export const namePrefix = 'agenda_mental_ledger_name:';
+export function bookName(storage: Storage, book: string) {
+  return storage.getItem(namePrefix + book.toLowerCase()) || book;
+}
 
 export function readEntries(storage: Storage): Entry[] {
   const entries: Entry[] = [];
@@ -9,7 +15,10 @@ export function readEntries(storage: Storage): Entry[] {
     if (!key?.startsWith(prefix)) continue;
     const entry: Entry = JSON.parse(storage.getItem(key)!);
     if (entry && typeof entry.name === 'string' && typeof entry.date === 'string'
-      && Number.isSafeInteger(entry.amount) && ['hours', 'money', 'number'].includes(entry.unit)) entries.push(entry);
+      && Number.isSafeInteger(entry.amount) && ['hours', 'money', 'number'].includes(entry.unit)) {
+      const book = entry.book || entry.name;
+      entries.push({ ...entry, book, name: bookName(storage, book) });
+    }
   }
   return entries.sort((a, b) => b.created - a.created);
 }

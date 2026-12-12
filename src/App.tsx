@@ -59,6 +59,7 @@ import { parseNotes } from './lib/notes';
 import PhotoPicker from './components/PhotoPicker';
 import Notes from './components/Notes';
 import Ledger from './components/Ledger';
+import { readEntries, formatAmount, prefix as ledgerPrefix, namePrefix, type Entry } from './lib/ledger';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
 import { getSearchReferenceDates } from './lib/agendaSearch';
@@ -241,6 +242,20 @@ const photoFields = (photos: string[]) => ({
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
   const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [ledgerEntries, setLedgerEntries] = useState<Entry[]>([]);
+  useEffect(() => {
+    if (ledgerOpen) return;
+    function refreshLedger() {
+      try { setLedgerEntries(readEntries(localStorage)); } catch { setLedgerEntries([]); }
+    }
+    refreshLedger();
+    const update = (event: StorageEvent) => {
+      if (!event.key || event.key.startsWith(ledgerPrefix) || event.key.startsWith(namePrefix)) refreshLedger();
+    };
+    window.addEventListener('storage', update);
+    return () => window.removeEventListener('storage', update);
+  }, [ledgerOpen]);
+  const ledgerDates = useMemo(() => new Set(ledgerEntries.map(entry => entry.date)), [ledgerEntries]);
   const t = TRANSLATIONS[language];
   const dateLocale = language === 'it' ? it : ptBR;
 
@@ -883,6 +898,19 @@ export default function App() {
     () => format(selectedDate, 'yyyy-MM-dd'),
     [selectedDate]
   );
+
+  const ledgerDay = useMemo(() => {
+    const groups = new Map<string, { name: string; unit: Entry['unit']; amount: number; count: number }>();
+    for (const entry of ledgerEntries) {
+      if (entry.date !== selectedDateKey || filterCategory !== 'Tudo') continue;
+      const key = JSON.stringify([entry.book?.toLowerCase(), entry.unit]);
+      const group = groups.get(key) ?? { name: entry.name, unit: entry.unit, amount: 0, count: 0 };
+      group.amount += entry.amount;
+      group.count++;
+      groups.set(key, group);
+    }
+    return [...groups.entries()];
+  }, [ledgerEntries, selectedDateKey, filterCategory]);
 
   const visualWeekRange = useMemo(() => {
     const start = startOfWeek(selectedDate, { weekStartsOn: 1 });
@@ -1817,7 +1845,12 @@ export default function App() {
             </div>
           ) : (
             <div className="space-y-4">
-              {filteredItems.length === 0 ? (
+              {ledgerDay.map(([key, group]) => <div key={key} className="flex items-center justify-between gap-3 rounded-sm border border-border border-l-4 border-l-emerald-700 bg-white p-4 shadow-sm">
+                <div className="min-w-0"><span className="block break-words font-bold">{group.name}</span>
+                  <span className="text-xs text-emerald-800">{language === 'it' ? 'Registrazioni' : 'Lançamentos'} · {group.count}</span></div>
+                <strong className="shrink-0 text-emerald-800">{formatAmount(group.amount, group.unit, language)}</strong>
+              </div>)}
+              {filteredItems.length === 0 && ledgerDay.length === 0 ? (
                 <div className="py-20 md:py-24 text-center border-2 border-dashed border-border rounded-sm">
                   <Clock className="mx-auto mb-4 text-neutral-200" size={40} />
                   <p className="text-neutral-400 font-bold uppercase text-[10px] tracking-widest">{t.ui.emptyList}</p>
@@ -1958,6 +1991,8 @@ export default function App() {
                     } ${!isCurrentMonth ? 'opacity-20' : ''}`}
                   >
                     <span className={isCurrentDay ? 'underline underline-offset-4 decoration-2' : ''}>{format(date, 'd')}</span>
+                    {ledgerDates.has(format(date, 'yyyy-MM-dd')) && <span aria-label={language === 'it' ? 'Valori registrati' : 'Valores registrados'}
+                      className="absolute right-1 top-1 size-1.5 rounded-full bg-emerald-500"/>}
                     {hasCompleted && (
                       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1 z-10">
                         <span

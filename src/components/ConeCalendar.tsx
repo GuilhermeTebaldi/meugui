@@ -8,7 +8,7 @@ export default function ConeCalendar({ label, language, date, today, measured, m
   markerLabel?: string; measured: Set<string>; onSelect: (date: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [month, setMonth] = useState(() => startOfMonth(parseISO(date)));
+  const [month, setMonth] = useState(() => startOfMonth(parseISO(date || today)));
   const italian = language === 'it';
   const locale = italian ? it : ptBR;
   const savedLabel = markerLabel ?? (italian ? 'Cono registrato' : 'Cone registrado');
@@ -24,12 +24,12 @@ export default function ConeCalendar({ label, language, date, today, measured, m
   return (
     <div>
       <span className="block text-sm font-medium text-neutral-500">{label}</span>
-      <button type="button" aria-haspopup="dialog" aria-label={label + ' ' + format(parseISO(date), 'dd/MM/yyyy')}
-        onClick={() => { setMonth(startOfMonth(parseISO(date))); dialog.current?.showModal(); }}
+      <button type="button" aria-haspopup="dialog" aria-label={date ? label + ' ' + format(parseISO(date), 'dd/MM/yyyy') : label}
+        onClick={() => { setMonth(startOfMonth(parseISO(date || today))); dialog.current?.showModal(); }}
         className="mt-1 flex items-center justify-between w-full min-h-11 rounded-xl border border-neutral-200 bg-white px-3 text-ink">
-        {format(parseISO(date), 'dd/MM/yyyy')}<CalendarDays size={19} className="text-teal-800" />
+        {date ? format(parseISO(date), 'dd/MM/yyyy') : '—'}<CalendarDays size={19} className="text-teal-800" />
       </button>
-      <dialog ref={dialog} aria-label={label} className="m-auto w-[94%] max-w-sm rounded-2xl bg-white p-3 text-ink shadow-xl backdrop:bg-black/30">
+      <dialog ref={dialog} aria-label={label} className="m-auto max-h-[90dvh] overflow-y-auto w-[94%] max-w-sm rounded-2xl bg-white p-3 text-ink shadow-xl backdrop:bg-black/30">
         <div className="flex items-center justify-between pl-2 text-sm text-neutral-500">
           {label}
           <button type="button" aria-label={italian ? 'Chiudi' : 'Fechar'} onClick={() => dialog.current?.close()} className="grid size-11 place-items-center"><X size={20} /></button>
