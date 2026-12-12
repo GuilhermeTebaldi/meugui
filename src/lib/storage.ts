@@ -85,6 +85,22 @@ const openDb = (): Promise<IDBDatabase> => {
   return dbPromise;
 };
 
+// Serialize short localStorage updates across tabs, including on browsers without Web Locks.
+export async function withLedgerLock<T>(write: () => T): Promise<T> {
+  const lock = 'agenda_mental_ledger_write';
+  if (navigator.locks) return navigator.locks.request(lock, write);
+  const db = await openDb();
+  return new Promise<T>((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    let result: T;
+    tx.objectStore(STORE_NAME).get(lock).onsuccess = () => {
+      try { result = write(); } catch (error) { reject(error); tx.abort(); }
+    };
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(tx.error || new Error('Ledger transaction aborted'));
+  });
+}
+
 const readItemsFromDb = async (): Promise<AgendaItem[] | null> => {
   const db = await openDb();
   return new Promise((resolve, reject) => {

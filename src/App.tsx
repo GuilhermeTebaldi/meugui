@@ -59,7 +59,7 @@ import { parseNotes } from './lib/notes';
 import PhotoPicker from './components/PhotoPicker';
 import Notes from './components/Notes';
 import Ledger from './components/Ledger';
-import { readEntries, formatAmount, prefix as ledgerPrefix, namePrefix, type Entry } from './lib/ledger';
+import { entryAmount, readEntries, formatAmount, prefix as ledgerPrefix, namePrefix, punchKey, readPunch, type Entry, type Punch } from './lib/ledger';
 import DayWeather from './components/DayWeather';
 import { checkItemVisibility, getItemsForDay } from './lib/agendaDay';
 import { getSearchReferenceDates } from './lib/agendaSearch';
@@ -241,7 +241,32 @@ const photoFields = (photos: string[]) => ({
 
 export default function App() {
   const [language, setLanguage] = useState<Language>(getInitialLanguage);
-  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [punch, setPunch] = useState<Punch | null>(() => {
+    try { return readPunch(localStorage); } catch { return null; }
+  });
+  const [ledgerOpen, setLedgerOpen] = useState(Boolean(punch));
+  useEffect(() => {
+    const resume = () => {
+      try {
+        const running = readPunch(localStorage);
+        setPunch(previous => previous?.id === running?.id ? previous : running);
+        if (running) setLedgerOpen(true);
+      } catch { /* Keep the current screen if the browser temporarily denies storage. */ }
+    };
+    const onVisible = () => { if (!document.hidden) resume(); };
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key === punchKey || event.key.startsWith(ledgerPrefix + 'punch-')) resume();
+    };
+    resume();
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('storage', onStorage);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('pageshow', resume);
+      window.removeEventListener('storage', onStorage);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
   const [ledgerEntries, setLedgerEntries] = useState<Entry[]>([]);
   useEffect(() => {
     if (ledgerOpen) return;
@@ -905,7 +930,7 @@ export default function App() {
       if (entry.date !== selectedDateKey || filterCategory !== 'Tudo') continue;
       const key = JSON.stringify([entry.book?.toLowerCase(), entry.unit]);
       const group = groups.get(key) ?? { name: entry.name, unit: entry.unit, amount: 0, count: 0 };
-      group.amount += entry.amount;
+      group.amount += entryAmount(entry);
       group.count++;
       groups.set(key, group);
     }
@@ -1182,7 +1207,7 @@ export default function App() {
     return recentTexts.filter((text) => text.toLocaleLowerCase().includes(query));
   }, [inputText, recentTexts]);
 
-  if (ledgerOpen) return <Ledger language={language} onClose={() => setLedgerOpen(false)} />;
+  if (ledgerOpen) return <Ledger language={language} punch={punch} onPunchChange={setPunch} onClose={() => setLedgerOpen(false)} />;
 
   return (
     <div className="app-shell flex flex-col bg-bg text-ink selection:bg-highlight/20 overflow-hidden">
