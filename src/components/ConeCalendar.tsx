@@ -3,15 +3,15 @@ import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { addDays, addMonths, eachDayOfInterval, endOfMonth, format, parseISO, startOfMonth, startOfWeek } from 'date-fns';
 import { it, ptBR } from 'date-fns/locale';
 
-export default function ConeCalendar({ label, language, date, today, measured, onSelect }: {
+export default function ConeCalendar({ label, language, date, today, measured, markerLabel, onSelect }: {
   label: string; language: 'pt' | 'it'; date: string; today: string;
-  measured: Set<string>; onSelect: (date: string) => void;
+  markerLabel?: string; measured: Set<string>; onSelect: (date: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [month, setMonth] = useState(() => startOfMonth(parseISO(date)));
   const italian = language === 'it';
   const locale = italian ? it : ptBR;
-  const savedLabel = italian ? 'Cono registrato' : 'Cone registrado';
+  const savedLabel = markerLabel ?? (italian ? 'Cono registrato' : 'Cone registrado');
   const days = eachDayOfInterval({ start: month, end: endOfMonth(month) });
   const weekStart = startOfWeek(month, { locale });
   const offset = (month.getDay() - weekStart.getDay() + 7) % 7;
@@ -19,7 +19,7 @@ export default function ConeCalendar({ label, language, date, today, measured, o
     dialog.current?.close();
     onSelect(key);
   };
-  const dot = <span aria-hidden="true" className="block size-2 rounded-full bg-blue-600" />;
+  const dot = <span aria-hidden="true" className={`block size-2 rounded-full ${markerLabel ? 'bg-emerald-700' : 'bg-blue-600'}`} />;
 
   return (
     <div>
