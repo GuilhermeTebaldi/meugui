@@ -248,6 +248,7 @@ export default function App() {
   const [punch, setPunch] = useState<Punch | null>(() => {
     try { return readPunch(localStorage); } catch { return null; }
   });
+  const [ledgerTarget, setLedgerTarget] = useState<Entry | null>(null);
   const [ledgerOpen, setLedgerOpen] = useState(() => {
     try { return Boolean(punch) || localStorage.getItem('agenda_mental_last_screen') === 'ledger'; }
     catch { return Boolean(punch); }
@@ -899,11 +900,11 @@ export default function App() {
   const dayNoteCount = filteredItems.length + (dailyCone ? 1 : 0);
 
   const ledgerDay = useMemo(() => {
-    const groups = new Map<string, { name: string; unit: Entry['unit']; amount: number; count: number }>();
+    const groups = new Map<string, { name: string; unit: Entry['unit']; amount: number; count: number; entry: Entry }>();
     for (const entry of ledgerEntries) {
       if (entry.date !== selectedDateKey || filterCategory !== 'Tudo') continue;
       const key = JSON.stringify([entry.book?.toLowerCase(), entry.unit]);
-      const group = groups.get(key) ?? { name: entry.name, unit: entry.unit, amount: 0, count: 0 };
+      const group = groups.get(key) ?? { name: entry.name, unit: entry.unit, amount: 0, count: 0, entry };
       group.amount += entryAmount(entry);
       group.count++;
       groups.set(key, group);
@@ -1181,7 +1182,7 @@ export default function App() {
     return recentTexts.filter((text) => text.toLocaleLowerCase().includes(query));
   }, [inputText, recentTexts]);
 
-  if (ledgerOpen) return <Ledger language={language} punch={punch} onPunchChange={setPunch} onClose={() => setLedgerOpen(false)} />;
+  if (ledgerOpen) return <Ledger language={language} punch={punch} target={ledgerTarget} onPunchChange={setPunch} onClose={() => { setLedgerTarget(null); setLedgerOpen(false); }} />;
 
   return (
     <div className="app-shell flex flex-col bg-bg text-ink selection:bg-highlight/20 overflow-hidden">
@@ -1847,11 +1848,11 @@ export default function App() {
             <div className="space-y-4">
               {dailyCone && <ConeDayCard reading={dailyCone} language={language} title={language === 'it' ? 'Misurazione del cono' : 'Medição de cone'}
                 onView={setViewingImage} onOpen={() => { setLinkedConeDay(selectedDateKey); setActiveTab('notes'); }} />}
-              {ledgerDay.map(([key, group]) => <div key={key} className="flex items-center justify-between gap-3 rounded-sm border border-border border-l-4 border-l-emerald-700 bg-white p-4 shadow-sm">
+              {ledgerDay.map(([key, group]) => <button type="button" key={key} onClick={() => { setLedgerTarget(group.entry); setLedgerOpen(true); }} className="w-full text-left flex items-center justify-between gap-3 rounded-sm border border-border border-l-4 border-l-emerald-700 bg-white p-4 shadow-sm">
                 <div className="min-w-0"><span className="block break-words font-bold">{group.name}</span>
                   <span className="text-xs text-emerald-800">{language === 'it' ? 'Registrazioni' : 'Lançamentos'} · {group.count}</span></div>
                 <strong className="shrink-0 text-emerald-800">{formatAmount(group.amount, group.unit, language)}</strong>
-              </div>)}
+              </button>)}
               {filteredItems.length === 0 && ledgerDay.length === 0 && !dailyCone ? (
                 <div className="py-20 md:py-24 text-center border-2 border-dashed border-border rounded-sm">
                   <Clock className="mx-auto mb-4 text-neutral-200" size={40} />
