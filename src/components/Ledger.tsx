@@ -14,8 +14,8 @@ const labels = {
 const methods = [{ key: 'value', icon: Hash }, { key: 'punch', icon: Timer }, { key: 'interval', icon: Clock }] as const;
 type Method = typeof methods[number]['key'];
 const label = 'block min-w-0 text-xs font-semibold text-slate-600';
-export default function Ledger({ language, punch, onPunchChange, onClose }: {
-  language: 'pt' | 'it'; punch: Punch | null; onPunchChange: (punch: Punch | null) => void; onClose: () => void;
+export default function Ledger({ language, punch, target, onPunchChange, onClose }: {
+  language: 'pt' | 'it'; punch: Punch | null; target?: Entry | null; onPunchChange: (punch: Punch | null) => void; onClose: () => void;
 }) {
   const t = labels[language];
   const w = workLabels[language];
@@ -46,10 +46,11 @@ export default function Ledger({ language, punch, onPunchChange, onClose }: {
         setEntries(saved);
         if (initial) {
           const prefs = JSON.parse(localStorage.getItem(settingsKey) || 'null');
-          const selected = prefs?.book ?? saved[0]?.book ?? '';
-          const confirmed = prefs ? prefs.unit : saved[0]?.unit;
+          const selected = target?.book ?? prefs?.book ?? saved[0]?.book ?? '';
+          const confirmed = target?.unit ?? (prefs ? prefs.unit : saved[0]?.unit);
           setBook(selected); setName(bookName(localStorage, selected));
           setFixedUnit(confirmed ?? null); setUnit(confirmed ?? 'hours');
+          if (target && !punch) { setDate(target.date); setSearch(false); setMethod(null); setSelectedEntry(target.id); }
         }
       } catch { setMessage(t.error); }
     }
@@ -64,13 +65,17 @@ export default function Ledger({ language, punch, onPunchChange, onClose }: {
       window.removeEventListener('pageshow', resume);
       document.removeEventListener('visibilitychange', resume);
     };
-  }, [t]);
+  }, [t, target]);
   useEffect(() => {
     if (!punch) return;
     setBook(punch.book); setName(punch.name); setUnit('hours'); setFixedUnit('hours'); setDate(punch.date);
     setEditingName(false); setEditingUnit(false); setEditingEntry(null); setPencil(null); setMethod('punch');
     setSearch(false); setMessage('');
   }, [punch]);
+  useEffect(() => {
+    if (!target || punch || !entries.some(e => e.id === target.id)) return;
+    document.getElementById('ledger-entry-' + target.id)?.scrollIntoView({ block: 'center' });
+  }, [target, punch, entries]);
   const currentName = book ? bookName(localStorage, book) : '';
   const ready = Boolean(book && fixedUnit && !editingName && !editingUnit);
   const panel = punch ? 'punch' : ready ? (unit === 'hours' ? method : 'value') : null;
@@ -252,7 +257,7 @@ export default function Ledger({ language, punch, onPunchChange, onClose }: {
               <thead className="border-y border-border bg-bg text-[11px] uppercase tracking-widest text-slate-600">
                 <tr><th className="px-4 py-2 sm:px-6">{t.date}</th><th className="px-4 py-2 text-right sm:px-6">{t.value}</th><th className="w-11"><span className="sr-only">{removeLabel}</span></th></tr>
               </thead>
-              <tbody className="divide-y divide-border">{rows.map(e => <tr key={e.id} className={selectedEntry === e.id ? 'bg-emerald-50' : ''}>
+              <tbody className="divide-y divide-border">{rows.map(e => <tr key={e.id} id={'ledger-entry-' + e.id} className={selectedEntry === e.id ? 'bg-emerald-50' : ''}>
                 <td className="px-3 py-2 text-sm sm:px-6">{format(parseISO(e.date),'dd/MM/yyyy')}
                   {e.interval && <span className="block text-xs text-slate-600">{format(e.interval.startedAt, 'HH:mm')} – {format(e.interval.endedAt,
                     format(e.interval.startedAt, 'yyyy-MM-dd') === format(e.interval.endedAt, 'yyyy-MM-dd') ? 'HH:mm' : 'dd/MM HH:mm')}</span>}
