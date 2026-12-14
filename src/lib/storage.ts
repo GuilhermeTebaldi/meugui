@@ -101,30 +101,24 @@ export async function withLedgerLock<T>(write: () => T): Promise<T> {
   });
 }
 
-const readItemsFromDb = async (): Promise<AgendaItem[] | null> => {
+const readDbRecord = async (key: string): Promise<unknown> => {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readonly');
     const store = tx.objectStore(STORE_NAME);
-    const request = store.get(ITEMS_RECORD_KEY);
-
-    request.onsuccess = () => {
-      if (typeof request.result === 'undefined') {
-        resolve(null);
-        return;
-      }
-      resolve(normalizeItems(request.result));
-    };
+    const request = store.get(key);
+    request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error('Falha ao ler itens do IndexedDB'));
   });
 };
 
-const writeItemsToDb = async (items: AgendaItem[]): Promise<void> => {
+const writeDbRecords = async (entries: [string, unknown][], removed: string[] = []): Promise<void> => {
   const db = await openDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     const store = tx.objectStore(STORE_NAME);
-    store.put(items, ITEMS_RECORD_KEY);
+    for (const [key, value] of entries) store.put(value, key);
+    for (const key of removed) store.delete(key);
 
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error || new Error('Falha ao salvar itens no IndexedDB'));
@@ -137,12 +131,50 @@ const readLegacyItems = (): AgendaItem[] => {
   return normalizeItems(parsed);
 };
 
+export type ConePhoto = { id: string; src: string };
+const photoKey = (id: string) => 'cone-photo:' + id;
+export const isConePhotoSource = (src: unknown): src is string =>
+  typeof src === 'string' && src.startsWith('data:image/jpeg;base64,/9j/');
+
+export async function getConePhoto(id: string): Promise<ConePhoto> {
+  const key = photoKey(id);
+  const src = (await readDbRecord(key).catch(() => undefined)) ?? localStorage.getItem(key);
+  if (!isConePhotoSource(src)) throw new Error('Cone photo unavailable');
+  return { id, src };
+}
+
+export async function putConePhotos(photos: ConePhoto[]) {
+  if (!photos.length) return;
+  const entries: [string, string][] = photos.map(({ id, src }) => [photoKey(id), src]);
+  try {
+    await writeDbRecords(entries);
+  } catch {
+    const written: string[] = [];
+    try {
+      for (const [key, src] of entries) {
+        localStorage.setItem(key, src);
+        written.push(key);
+      }
+    } catch (error) {
+      for (const key of written) localStorage.removeItem(key);
+      throw error;
+    }
+  }
+}
+
+export async function removeConePhotos(ids: string[]) {
+  if (!ids.length) return;
+  const keys = ids.map(photoKey);
+  await writeDbRecords([], keys).catch(() => {});
+  for (const key of keys) localStorage.removeItem(key);
+}
+
 export const storage = {
   getItems: async (): Promise<AgendaItem[]> => {
     try {
-      const dbItems = await readItemsFromDb();
-      if (dbItems !== null) {
-        return dbItems;
+      const dbItems = await readDbRecord(ITEMS_RECORD_KEY);
+      if (dbItems !== undefined) {
+        return normalizeItems(dbItems);
       }
     } catch {
       // Fallback para localStorage
@@ -152,7 +184,7 @@ export const storage = {
 
     if (legacyItems.length > 0) {
       try {
-        await writeItemsToDb(legacyItems);
+        await writeDbRecords([[ITEMS_RECORD_KEY, legacyItems]]);
       } catch {
         // Se falhar migracao para IndexedDB, segue com fallback localStorage
       }
@@ -165,7 +197,7 @@ export const storage = {
     const normalizedItems = normalizeItems(items);
 
     try {
-      await writeItemsToDb(normalizedItems);
+      await writeDbRecords([[ITEMS_RECORD_KEY, normalizedItems]]);
       try {
         localStorage.setItem(LEGACY_ITEMS_KEY, JSON.stringify(normalizedItems));
       } catch {

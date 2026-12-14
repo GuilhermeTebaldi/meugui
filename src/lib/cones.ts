@@ -13,10 +13,17 @@ export function readConeNote(note: NoteDocument) {
     const match = line.match(new RegExp(`^(?:Aerador|Aeratore) ${index + 1}: (\\d+) mL/L$`));
     return match ? Number(match[1]) : NaN;
   });
-  return values.every(validReading) ? { date, values } : null;
+  return values.every(validReading) ? { date, values, ...(note.conePhotoIds?.length ? { photoIds: note.conePhotoIds } : {}) } : null;
 }
 
-export function saveConeNote(data: NotesData, date: string, values: number[], language: 'pt' | 'it', now = Date.now()): NotesData {
+export type ConeReading = NonNullable<ReturnType<typeof readConeNote>>;
+
+export function coneForDay(data: NotesData, date: string) {
+  const note = data.documents?.find(item => item.id === PREFIX + date);
+  return note ? readConeNote(note) : null;
+}
+
+export function saveConeNote(data: NotesData, date: string, values: number[], language: 'pt' | 'it', now = Date.now(), photoIds?: string[]): NotesData {
   if (!DATE_PATTERN.test(date) || values.length !== 3 || !values.every(validReading)) throw new Error('Invalid cone reading');
   const id = PREFIX + date;
   const documents = data.documents ?? [];
@@ -24,8 +31,10 @@ export function saveConeNote(data: NotesData, date: string, values: number[], la
   if (existing && !readConeNote(existing)) throw new Error('Conflicting note');
   const label = language === 'it' ? 'Aeratore' : 'Aerador';
   const dateLabel = date.split('-').reverse().join('/');
+  const photos = photoIds ?? existing?.conePhotoIds;
   const note: NoteDocument = {
     id, kind: 'text', items: [], updatedAt: now,
+    ...(photos?.length ? { conePhotoIds: photos } : {}),
     title: `${language === 'it' ? 'Cono' : 'Cone'} · ${dateLabel}`,
     content: values.map((value, index) => `${label} ${index + 1}: ${value} mL/L`).join('\n'),
   };

@@ -8,7 +8,7 @@ const labels = {
 
 export default function PhotoPicker({ language, images, busy, onPick, onRemove, compact = false }: {
   language: 'pt' | 'it'; images: string[]; busy: boolean; compact?: boolean;
-  onPick: (files: File[]) => void; onRemove: (index: number) => void;
+  onPick: (files: File[]) => void; onRemove?: (index: number) => void;
 }) {
   const t = labels[language];
   const menu = useRef<HTMLDialogElement>(null);
@@ -29,8 +29,8 @@ export default function PhotoPicker({ language, images, busy, onPick, onRemove, 
       {images.length > 0 && <div className="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto">
         {images.map((src, index) => <div key={index} className="relative">
           <img src={src} alt={t.photo + ' ' + (index + 1)} className="h-20 w-full rounded-xl object-cover" />
-          <button type="button" disabled={busy} aria-label={t.remove + ' ' + (index + 1)} onClick={() => onRemove(index)}
-            className="absolute top-0 right-0 size-10 flex items-center justify-center"><X size={25} className="rounded-full bg-black/65 p-1 text-white" /></button>
+          {onRemove && <button type="button" disabled={busy} aria-label={t.remove + ' ' + (index + 1)} onClick={() => onRemove(index)}
+            className="absolute top-0 right-0 size-10 flex items-center justify-center"><X size={25} className="rounded-full bg-black/65 p-1 text-white" /></button>}
         </div>)}
       </div>}
       <div className="flex gap-2">

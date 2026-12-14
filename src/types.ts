@@ -44,5 +44,6 @@ export interface NoteDocument {
   content: string;
   items: { id: string; text: string; checked: boolean }[];
   pendingItem?: string;
+  conePhotoIds?: string[];
   updatedAt: number;
 }

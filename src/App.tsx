@@ -57,7 +57,11 @@ import { AgendaItem, Category, RecurrenceType, NotesData } from './types';
 import { storage } from './lib/storage';
 import { parseNotes } from './lib/notes';
 import PhotoPicker from './components/PhotoPicker';
+import { prepareImages } from './lib/photos';
 import Notes from './components/Notes';
+import ConeDayCard from './components/ConeDayCard';
+import { readConeNote } from './lib/cones';
+import { exportConePhotos, referencedPhotos, removeUnusedConePhotos, restoreNotePhotos } from './lib/conePhotos';
 import Ledger from './components/Ledger';
 import { entryAmount, readEntries, formatAmount, prefix as ledgerPrefix, namePrefix, punchKey, readPunch, type Entry, type Punch } from './lib/ledger';
 import DayWeather from './components/DayWeather';
@@ -309,10 +313,14 @@ export default function App() {
   const [selectedTime, setSelectedTime] = useState(format(new Date(), 'HH:mm'));
   const [isScheduling, setIsScheduling] = useState(false);
   const [activeTab, setActiveTab ] = useState<'list' | 'visual' | 'calendar' | 'notes'>('list');
+  const [linkedConeDay, setLinkedConeDay] = useState<string | null>(null);
   const [visualScope, setVisualScope] = useState<'day' | 'week' | 'all'>('all');
   const isSearch = activeTab === 'visual';
   const scrollArea = useRef<HTMLElement>(null);
-  useEffect(() => { scrollArea.current?.scrollTo(0, 0); }, [activeTab]);
+  useEffect(() => {
+    scrollArea.current?.scrollTo(0, 0);
+    if (activeTab !== 'notes') setLinkedConeDay(null);
+  }, [activeTab]);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -340,6 +348,8 @@ export default function App() {
   
   const [pendingImages, setPendingImages] = useState<string[]>([]);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
+  const photoViewer = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (viewingImage) photoViewer.current?.showModal(); }, [viewingImage]);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputAreaRef = useRef<HTMLDivElement>(null);
   const longPressTimerRef = useRef<number | null>(null);
@@ -471,14 +481,18 @@ export default function App() {
     setIsAddingCategory(false);
   };
 
-  const handleExportBackup = () => {
+  const handleExportBackup = async () => {
     if (!notesLoaded) { alert(t.alerts.load); return; }
+    let conePhotos: Record<string, string>;
+    try { conePhotos = await exportConePhotos(notes); }
+    catch { alert(t.alerts.load); return; }
     const payload = {
-      version: 3,
+      version: 4,
       exportedAt: new Date().toISOString(),
       items,
       categories,
       notes,
+      ...(Object.keys(conePhotos).length ? { conePhotos } : {}),
     };
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -497,7 +511,7 @@ export default function App() {
 
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as { items?: unknown; categories?: unknown; notes?: unknown };
+      const parsed = JSON.parse(text) as { items?: unknown; categories?: unknown; notes?: unknown; conePhotos?: unknown };
 
       if (!Array.isArray(parsed.items) || !Array.isArray(parsed.categories)) {
         throw new Error('Arquivo invalido');
@@ -536,8 +550,13 @@ export default function App() {
       const importedCategories = parsed.categories.filter(
         (value): value is string => typeof value === 'string'
       );
-      const importedNotes = parseNotes(parsed.notes);
-      storage.saveNotes(importedNotes);
+      const importedNotes = await restoreNotePhotos(parseNotes(parsed.notes), parsed.conePhotos);
+      try { storage.saveNotes(importedNotes); }
+      catch (error) {
+        await removeUnusedConePhotos([...referencedPhotos(importedNotes)]);
+        throw error;
+      }
+      void removeUnusedConePhotos([...referencedPhotos(notes)]).catch(() => {});
 
       setItems(importedItems);
       setCategories(importedCategories);
@@ -553,67 +572,10 @@ export default function App() {
     }
   };
 
-  const compressImage = async (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const objectUrl = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          const MAX_WIDTH = 720;
-          const MAX_HEIGHT = 720;
-          let width = img.width;
-          let height = img.height;
-
-          if (!width || !height) {
-            throw new Error('Imagem sem dimensoes validas');
-          }
-
-          if (width > height && width > MAX_WIDTH) {
-            height = Math.round((height * MAX_WIDTH) / width);
-            width = MAX_WIDTH;
-          } else if (height >= width && height > MAX_HEIGHT) {
-            width = Math.round((width * MAX_HEIGHT) / height);
-            height = MAX_HEIGHT;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            throw new Error('Canvas indisponivel');
-            return;
-          }
-
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          if (!dataUrl.startsWith('data:image/jpeg')) {
-            throw new Error('Falha ao converter imagem');
-          }
-          resolve(dataUrl);
-        } catch (error) {
-          reject(error);
-        } finally {
-          URL.revokeObjectURL(objectUrl);
-        }
-      };
-
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        reject(new Error('Formato de imagem nao suportado'));
-      };
-      img.src = objectUrl;
-    });
-  };
-
   const handleImageChange = async (files: File[], draft?: AgendaItem) => {
     setProcessingPhoto(true);
     try {
-      const photos: string[] = [];
-      for (const file of files) {
-        try { photos.push(await compressImage(file)); }
-        catch { /* Keep the other photos in the selection. */ }
-      }
+      const photos = await prepareImages(files);
       if (draft) setEditingItem(current => current === draft ? { ...draft, ...photoFields([...photosOf(draft), ...photos]) } : current);
       else setPendingImages(current => [...current, ...photos]);
       if (photos.length !== files.length) alert(t.alerts.invalidImage);
@@ -929,6 +891,12 @@ export default function App() {
     () => format(selectedDate, 'yyyy-MM-dd'),
     [selectedDate]
   );
+  const conesByDay = useMemo(() => new Map((notes.documents ?? []).flatMap(note => {
+    const cone = readConeNote(note);
+    return cone ? [[cone.date, cone] as const] : [];
+  })), [notes.documents]);
+  const dailyCone = filterCategory === 'Tudo' ? conesByDay.get(selectedDateKey) : null;
+  const dayNoteCount = filteredItems.length + (dailyCone ? 1 : 0);
 
   const ledgerDay = useMemo(() => {
     const groups = new Map<string, { name: string; unit: Entry['unit']; amount: number; count: number }>();
@@ -1171,7 +1139,7 @@ export default function App() {
   };
 
   const hasItemsOnDay = (date: Date) => {
-    return items.some(item => checkItemVisibility(item, date));
+    return conesByDay.has(format(date, 'yyyy-MM-dd')) || items.some(item => checkItemVisibility(item, date));
   };
 
   const hasCompletedItemsOnDay = (date: Date) => {
@@ -1516,7 +1484,7 @@ export default function App() {
             <div className="flex items-center gap-2 md:gap-3 md:max-w-[70%] flex-wrap justify-end">
               {activeTab !== 'notes' && !isSearch && (
                 <span className="text-[10px] md:text-sm font-bold text-neutral-400 uppercase tracking-widest whitespace-nowrap">
-                  {`${filteredItems.length} ${t.ui.appointments}`}
+                  {dayNoteCount} {dayNoteCount === 1 ? (language === 'it' ? 'impegno' : 'nota') : t.ui.appointments}
                 </span>
               )}
 
@@ -1718,7 +1686,8 @@ export default function App() {
           </div>
 
           {activeTab === 'notes' ? (
-            notesLoaded ? <Notes data={notes} language={language} onChange={handleNotesChange} /> : <p role="status">{t.alerts.load}</p>
+            notesLoaded ? <Notes data={notes} language={language} onChange={handleNotesChange} onViewPhoto={setViewingImage}
+              linkedDay={linkedConeDay} onCloseLinkedDay={() => setActiveTab('list')} /> : <p role="status">{t.alerts.load}</p>
           ) : isSearch ? normalizedSearchQuery ? null : (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -1876,12 +1845,14 @@ export default function App() {
             </div>
           ) : (
             <div className="space-y-4">
+              {dailyCone && <ConeDayCard reading={dailyCone} language={language} title={language === 'it' ? 'Misurazione del cono' : 'Medição de cone'}
+                onView={setViewingImage} onOpen={() => { setLinkedConeDay(selectedDateKey); setActiveTab('notes'); }} />}
               {ledgerDay.map(([key, group]) => <div key={key} className="flex items-center justify-between gap-3 rounded-sm border border-border border-l-4 border-l-emerald-700 bg-white p-4 shadow-sm">
                 <div className="min-w-0"><span className="block break-words font-bold">{group.name}</span>
                   <span className="text-xs text-emerald-800">{language === 'it' ? 'Registrazioni' : 'Lançamentos'} · {group.count}</span></div>
                 <strong className="shrink-0 text-emerald-800">{formatAmount(group.amount, group.unit, language)}</strong>
               </div>)}
-              {filteredItems.length === 0 && ledgerDay.length === 0 ? (
+              {filteredItems.length === 0 && ledgerDay.length === 0 && !dailyCone ? (
                 <div className="py-20 md:py-24 text-center border-2 border-dashed border-border rounded-sm">
                   <Clock className="mx-auto mb-4 text-neutral-200" size={40} />
                   <p className="text-neutral-400 font-bold uppercase text-[10px] tracking-widest">{t.ui.emptyList}</p>
@@ -2325,37 +2296,18 @@ export default function App() {
       </AnimatePresence>
 
       {/* Image Viewer Modal */}
-      <AnimatePresence>
-        {viewingImage && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setViewingImage(null)}
-              className="absolute inset-0 bg-ink/90 backdrop-blur-md"
-            />
-            <motion.div 
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative max-w-4xl max-h-[85vh] w-full flex flex-col items-center"
-            >
-              <button 
-                onClick={() => setViewingImage(null)}
-                className="absolute -top-12 right-0 text-white hover:text-highlight transition-colors flex items-center gap-2 font-bold uppercase text-[10px] tracking-widest"
-              >
-                <X size={20} /> {t.ui.close}
-              </button>
-              <img 
-                src={viewingImage} 
-                className="max-w-full max-h-full object-contain border-4 border-white shadow-[20px_20px_0px_#000] rounded-sm" 
-                referrerPolicy="no-referrer"
-              />
-            </motion.div>
+      {viewingImage && <dialog ref={photoViewer} aria-label="Foto" onClose={() => setViewingImage(null)}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white backdrop:bg-ink/90 backdrop:backdrop-blur-md">
+        <div className="flex h-full flex-col items-center justify-center gap-2 p-4"
+          onClick={event => { if (event.target === event.currentTarget) photoViewer.current?.close(); }}>
+          <div className="flex w-full max-w-4xl justify-end">
+            <button type="button" onClick={() => photoViewer.current?.close()} className="flex min-h-11 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-semibold">
+              <X size={18} />{t.ui.close}
+            </button>
           </div>
-        )}
-      </AnimatePresence>
+          <img src={viewingImage} alt="Foto" referrerPolicy="no-referrer" className="max-h-[calc(100dvh-7rem)] max-w-full rounded-lg object-contain" />
+        </div>
+      </dialog>}
     </div>
   );
 }

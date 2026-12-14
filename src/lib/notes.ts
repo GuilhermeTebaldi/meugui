@@ -22,6 +22,9 @@ export const parseNotes = (value: unknown): NotesData => {
           typeof note.title !== 'string' || typeof note.content !== 'string' ||
           !['text', 'checklist'].includes(note.kind) || !Number.isFinite(note.updatedAt) ||
           !Array.isArray(note.items) || (note.pendingItem !== undefined && typeof note.pendingItem !== 'string')) throw new Error('Invalid note');
+      if (note.conePhotoIds !== undefined && (!Array.isArray(note.conePhotoIds) ||
+          note.conePhotoIds.some(id => typeof id !== 'string' || !id) ||
+          new Set(note.conePhotoIds).size !== note.conePhotoIds.length)) throw new Error('Invalid cone photos');
       ids.add(note.id);
       const itemIds = new Set<string>();
       for (const item of note.items) {
