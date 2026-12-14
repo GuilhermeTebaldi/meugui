@@ -31,13 +31,13 @@ export function IntervalFields({ language, from, to, onFrom, onTo, interval }: {
   language: Language; from: string; to: string; onFrom: (value: string) => void; onTo: (value: string) => void; interval: WorkInterval | null;
 }) {
   const t = workLabels[language];
-  return <div className="@container space-y-2">
-    <div className="grid min-w-0 gap-3 @[18rem]:grid-cols-2">
+  return <div className="@container w-full min-w-0 max-w-full space-y-2">
+    <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3 @[26rem]:grid-cols-[repeat(2,minmax(0,1fr))]">
       <label className="min-w-0 text-sm font-semibold">{t.start}
-        <input required type="time" className={ledgerField} value={from} onChange={e => onFrom(e.target.value)}/>
+        <input required type="time" className={ledgerField + " box-border max-w-full appearance-none px-2 [&::-webkit-date-and-time-value]:text-left"} value={from} onChange={e => onFrom(e.target.value)}/>
       </label>
       <label className="min-w-0 text-sm font-semibold">{t.end}
-        <input required type="time" className={ledgerField} value={to} onChange={e => onTo(e.target.value)}/>
+        <input required type="time" className={ledgerField + " box-border max-w-full appearance-none px-2 [&::-webkit-date-and-time-value]:text-left"} value={to} onChange={e => onTo(e.target.value)}/>
       </label>
     </div>
     {from && to && <p aria-live="polite" className="text-sm font-semibold text-emerald-900">
